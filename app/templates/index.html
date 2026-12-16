@@ -9,8 +9,8 @@
 
 <section class="stats-grid" aria-label="Task statistics">
   <div class="stat-card"><div class="stat-top"><span>Total tasks</span><span class="stat-icon blue">▦</span></div><strong>{{ stats.total }}</strong><span class="stat-foot">Across all statuses</span></div>
-  <div class="stat-card"><div class="stat-top"><span>Due Today</span><span class="stat-icon indigo">◷</span></div><strong>{{ stats.due_today }}</strong><span class="stat-foot">Unfinished tasks due today</span></div>
-  <div class="stat-card"><div class="stat-top"><span>Due Soon</span><span class="stat-icon green">▣</span></div><strong>{{ stats.due_soon }}</strong><span class="stat-foot">Due within the next 3 days</span></div>
+  <div class="stat-card"><div class="stat-top"><span>Due Soon</span><span class="stat-icon green">▣</span></div><strong>{{ stats.due_soon }}</strong><span class="stat-foot">Due today or within the next 3 days</span></div>
+  <div class="stat-card"><div class="stat-top"><span>Overdue</span><span class="stat-icon amber">!</span></div><strong>{{ stats.overdue }}</strong><span class="stat-foot">Unfinished tasks past their deadline</span></div>
 </section>
 
 <section class="section-heading">
@@ -70,24 +70,18 @@
       <div class="quick-create" id="add-{{ s }}">
         <button type="button" class="quick-add-trigger" data-open-form="{{ s }}">＋ Add task</button>
         <form method="post" action="{{ url_for('main.new_task') }}" class="quick-create-form" data-inline-form="{{ s }}" hidden>
-          <div class="team-first-field">
-            <label for="team-{{ s }}">1. Assign to team</label>
-            <select id="team-{{ s }}" name="team_id" data-team-picker required>
-              {% for team in all_teams %}<option value="{{ team.id }}" {{ 'selected' if team.id == active_team.id else '' }}>{{ team.name }}</option>{% endfor %}
-            </select>
-          </div>
           <label class="sr-only" for="title-{{ s }}">Task title</label>
           <input id="title-{{ s }}" type="text" name="title" placeholder="Task name..." maxlength="150" required>
           <label class="sr-only" for="description-{{ s }}">Description</label>
           <textarea id="description-{{ s }}" name="description" rows="2" placeholder="Add a description (optional)"></textarea>
           <div class="quick-fields">
-            <label>2. Assign member <select name="assignee_id" data-assignee-picker><option value="">Unassigned</option>{% for member in members %}<option value="{{ member.id }}">{{ member.name }}</option>{% endfor %}</select></label>
+            <label>Assign member <select name="assignee_id"><option value="">Unassigned</option>{% for member in members %}<option value="{{ member.id }}">{{ member.name }}</option>{% endfor %}</select></label>
             <label>Due date <input type="date" name="due_date"></label>
             <label>Priority <select name="priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label>
           </div>
           <input type="hidden" name="status" value="{{ s }}">
           <div class="quick-create-actions"><button type="button" class="btn btn-secondary" data-cancel-form>Cancel</button><button type="submit" class="btn btn-primary">Save task</button></div>
-          <p class="team-assignee-hint">Only members from the selected team are available.</p><p class="quick-error" role="alert"></p>
+          <p class="team-assignee-hint">Only members from the active team are available.</p><p class="quick-error" role="alert"></p>
         </form>
       </div>
     </div>

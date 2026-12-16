@@ -144,28 +144,30 @@ def test_database_health_and_project_switch(client):
     assert client.post("/teams/999999/switch").status_code == 404
 
 
-def test_create_task_in_another_team_with_valid_member(client):
+def test_task_creation_uses_active_team_only(client):
     client.post("/members", data={"name": "Alice", "email": "alice@example.com"})
     client.post("/teams/new", data={"name": "Design Team"})
     client.post("/members", data={"name": "Bob", "email": "bob@example.com"})
     client.post("/teams/1/switch")
-    result = client.post("/tasks/new", data={"title": "Design mockups", "team_id": "2", "assignee_id": "2"},
-                         headers={"Accept": "application/json"})
-    assert result.status_code == 201
-    assert result.json["team_id"] == 2
-    assert b"Design mockups" in client.get("/").data
-    assert b"Bob" in client.get("/").data
-    client.post("/teams/1/switch")
-    assert b"Design mockups" not in client.get("/").data
 
+    created = client.post("/tasks/new", data={"title": "Active team task", "assignee_id": "1"},
+                          headers={"Accept": "application/json"})
+    assert created.status_code == 201
+    assert created.json["team_id"] == 1
+    assert b"Active team task" in client.get("/").data
 
-def test_cross_team_assignee_rejected(client):
-    client.post("/members", data={"name": "Alice", "email": "alice@example.com"})
-    client.post("/teams/new", data={"name": "Engineering"})
-    response = client.post("/tasks/new", data={"title": "Invalid assignment", "team_id": "2", "assignee_id": "1"},
-                           headers={"Accept": "application/json"})
-    assert response.status_code == 400
-    assert b"Invalid assignment" not in client.get("/").data
+    wrong_team = client.post("/tasks/new", data={"title": "Wrong team", "team_id": "2"},
+                             headers={"Accept": "application/json"})
+    assert wrong_team.status_code == 400
+    wrong_assignee = client.post("/tasks/new", data={"title": "Wrong assignee", "assignee_id": "2"},
+                                 headers={"Accept": "application/json"})
+    assert wrong_assignee.status_code == 400
+    assert b"Wrong team" not in client.get("/").data
+
+    client.post("/teams/2/switch")
+    assert b"Active team task" not in client.get("/").data
+    page = client.get("/")
+    assert b'data-team-picker' not in page.data
 
 
 def test_member_api_only_returns_selected_team(client):
@@ -204,13 +206,14 @@ def test_deadline_dashboard_counts(client):
         stats = repo.get_stats(team_id)
         assert stats["total"] == 5
         assert stats["due_today"] == 1
-        assert stats["due_soon"] == 1
+        assert stats["due_soon"] == 2  # includes today and +3 days
         assert stats["overdue"] == 1
     page = client.get("/")
     assert b"Due Today" in page.data
     assert b"Due Soon" in page.data
-    assert b"Due within the next 3 days" in page.data
-    assert b"Overdue</span>" not in page.data
+    assert b"Due Today</span>" not in page.data
+    assert b"Due today or within the next 3 days" in page.data
+    assert b"Overdue</span>" in page.data
 
 
 def test_team_directory_tabs_stay_on_members_page(client):

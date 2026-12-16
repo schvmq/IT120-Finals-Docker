@@ -92,5 +92,5 @@ class TaskRepository:
             "done": sum(t.status == "done" for t in tasks),
             "overdue": sum(bool(t.due_date and t.due_date < today and t.status != "done") for t in tasks),
             "due_today": sum(bool(t.due_date == today and t.status != "done") for t in tasks),
-            "due_soon": sum(bool(t.due_date and today < t.due_date <= soon_end and t.status != "done") for t in tasks),
+            "due_soon": sum(bool(t.due_date and today <= t.due_date <= soon_end and t.status != "done") for t in tasks),
         }
