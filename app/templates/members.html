@@ -3,7 +3,19 @@
 {% block breadcrumb %}Team members{% endblock %}
 {% block content %}
 <section class="page-heading">
-  <div><div class="eyebrow">YOUR WORKSPACE</div><h1>Team members</h1><p class="page-subtitle">Manage your team directory and assign tasks to real database records.</p></div>
+  <div><div class="eyebrow">YOUR WORKSPACE</div><h1>Team members</h1><p class="page-subtitle">Manage members for {{ active_team.name }}. Add existing people to other projects by entering their name.</p></div>
+</section>
+<section class="new-project-panel" id="new-project">
+  <div><h2>Project workspaces</h2><p>Each project has its own task board and team members.</p></div>
+  <form class="new-project-form" method="post" action="{{ url_for('main.new_team') }}">
+    <input name="name" required maxlength="120" placeholder="e.g. Website Redesign" aria-label="New project name">
+    <button class="btn btn-primary" type="submit">＋ Create project</button>
+  </form>
+  <div class="project-tabs">
+    {% for project in all_teams %}<form method="post" action="{{ url_for('main.switch_team', team_id=project.id) }}">
+    <button class="project-tab {{ 'selected' if project.id == active_team.id else '' }}" type="submit">{{ project.name }}</button>
+    </form>{% endfor %}
+  </div>
 </section>
 <div class="members-grid">
   <section class="members-panel">
@@ -15,7 +27,7 @@
     </form>
   </section>
   <section class="members-panel">
-    <div class="directory-heading"><h2>Team directory</h2><span>{{ members|length }} members</span></div>
+    <div class="directory-heading"><h2>{{ active_team.name }} members</h2><span>{{ members|length }} members</span></div>
     {% for member in members %}
       <div class="member-item"><span class="member-avatar">{{ member.name[:1]|upper }}</span>
         <div class="member-info"><strong>{{ member.name }}</strong><small>{{ member.email or 'No email provided' }}</small></div>

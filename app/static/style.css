@@ -36,3 +36,20 @@
 .remove-member{border:0;background:none;color:#d46266;font-size:11px;font-weight:700;cursor:pointer}
 .directory-empty{color:#8291aa;font-size:12px;padding:32px 0}
 @media(max-width:850px){.members-grid{grid-template-columns:1fr}}
+
+/* Project navigation and simplified UI */
+.container{padding-top:32px}
+.page-heading{margin-bottom:26px}
+.project-picker{padding:0 12px;margin:0 0 9px}
+.project-picker label{font-size:11px;color:#9aaccc;display:block;margin-bottom:9px}
+.project-picker select{background:#20314e;border:1px solid #3c4e6b;color:#fff;border-radius:8px;width:100%;padding:11px 7px;font-size:12px}
+.new-project-link{display:block;color:#bbcbe7;font-size:12px;font-weight:650;padding:10px 13px;margin:0 0 25px;border-radius:8px}
+.new-project-link:hover{background:#263955}
+.new-project-panel{background:#fff;border:1px solid var(--border);border-radius:14px;padding:22px 25px;margin-bottom:22px;box-shadow:var(--shadow)}
+.new-project-panel h2{font-size:16px;margin:0 0 7px}
+.new-project-panel p{font-size:12px;color:#91a0b5;margin:0 0 18px}
+.new-project-form{display:flex;gap:11px;flex-wrap:wrap;align-items:center}
+.new-project-form input{flex:1;min-width:190px;border:1px solid var(--border);padding:12px;border-radius:8px}
+.project-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.project-tab{border:1px solid #e3e8f1;color:#697b95;background:#f8faff;padding:9px 13px;border-radius:8px;font-size:12px;cursor:pointer}
+.project-tab.selected{background:#e9edff;color:#4565d0;border-color:#cfdbff;font-weight:750}
