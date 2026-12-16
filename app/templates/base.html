@@ -14,12 +14,11 @@
       <div class="nav-label">TEAMS</div>
       <div class="project-picker">
         <label for="team-switch">Active team</label>
-        <select id="project-switch" aria-label="Switch team" onchange="document.getElementById('switch-team-'+this.value).submit()">
+        <select id="team-switch" aria-label="Switch team" onchange="document.getElementById('switch-team-'+this.value).requestSubmit()">
           {% for project in all_teams %}<option value="{{ project.id }}" {{ 'selected' if project.id == active_team.id else '' }}>{{ project.name }}</option>{% endfor %}
         </select>
-        {% for project in all_teams %}<form id="switch-project-{{ project.id }}" method="post" action="{{ url_for('main.switch_team', team_id=project.id) }}"></form>{% endfor %}
+        {% for project in all_teams %}<form id="switch-team-{{ project.id }}" method="post" action="{{ url_for('main.switch_team', team_id=project.id) }}"></form>{% endfor %}
       </div>
-      <a class="new-project-link" href="{{ url_for('main.members') }}#new-project">＋ New team</a>
       <div class="nav-label">TEAM MENU</div>
       <nav aria-label="Main navigation">
         <a class="nav-link {{ 'current' if request.endpoint == 'main.index' else '' }}" href="{{ url_for('main.index') }}"><span class="nav-ico">▦</span> Overview</a>
