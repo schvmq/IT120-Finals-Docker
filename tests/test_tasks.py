@@ -198,7 +198,7 @@ def test_deadline_dashboard_counts(client):
         team_id = 1
         repo.create("Today", due_date=today, team_id=team_id)
         repo.create("Soon", due_date=today + timedelta(days=3), team_id=team_id)
-        repo.create("Later", due_date=today + timedelta(days=9), team_id=team_id)
+        repo.create("Later", due_date=today + timedelta(days=4), team_id=team_id)
         repo.create("Overdue", due_date=today - timedelta(days=2), team_id=team_id)
         repo.create("Finished today", due_date=today, status="done", team_id=team_id)
         stats = repo.get_stats(team_id)
@@ -209,3 +209,5 @@ def test_deadline_dashboard_counts(client):
     page = client.get("/")
     assert b"Due Today" in page.data
     assert b"Due Soon" in page.data
+    assert b"Due within the next 3 days" in page.data
+    assert b"Overdue</span>" not in page.data

@@ -84,7 +84,7 @@ class TaskRepository:
     def get_stats(self, team_id=None):
         tasks = self.get_all(team_id)
         today = date.today()
-        soon_end = today + timedelta(days=7)
+        soon_end = today + timedelta(days=3)
         return {
             "total": len(tasks),
             "pending": sum(t.status == "pending" for t in tasks),
