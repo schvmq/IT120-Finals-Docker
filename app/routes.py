@@ -233,7 +233,8 @@ def switch_team(team_id):
     if not team_repo.get(team_id):
         abort(404)
     session["team_id"] = team_id
-    return redirect(url_for("main.index"))
+    destination = "main.members" if request.form.get("return_to") == "members" else "main.index"
+    return redirect(url_for(destination))
 
 
 @main_bp.route("/api/teams/<int:team_id>/members", methods=["GET"])

@@ -13,6 +13,7 @@
   </form>
   <div class="team-tabs">
     {% for project in all_teams %}<form method="post" action="{{ url_for('main.switch_team', team_id=project.id) }}">
+    <input type="hidden" name="return_to" value="members">
     <button class="team-tab {{ 'selected' if project.id == active_team.id else '' }}" type="submit">{{ project.name }}</button>
     </form>{% endfor %}
   </div>

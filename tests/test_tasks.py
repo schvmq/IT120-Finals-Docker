@@ -211,3 +211,16 @@ def test_deadline_dashboard_counts(client):
     assert b"Due Soon" in page.data
     assert b"Due within the next 3 days" in page.data
     assert b"Overdue</span>" not in page.data
+
+
+def test_team_directory_tabs_stay_on_members_page(client):
+    client.post("/teams/new", data={"name": "Creative Team"})
+    response = client.post("/teams/1/switch", data={"return_to": "members"})
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/members")
+    page = client.get("/members")
+    assert page.status_code == 200
+    assert b"General Project members" in page.data
+    assert b'name="return_to" value="members"' in page.data
+    dashboard = client.post("/teams/2/switch")
+    assert dashboard.headers["Location"].endswith("/")
