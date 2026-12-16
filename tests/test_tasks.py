@@ -227,3 +227,22 @@ def test_team_directory_tabs_stay_on_members_page(client):
     assert b'name="return_to" value="members"' in page.data
     dashboard = client.post("/teams/2/switch")
     assert dashboard.headers["Location"].endswith("/")
+
+
+def test_list_view_contains_inline_create_for_each_status(client):
+    page = client.get("/?view=list")
+    assert page.status_code == 200
+    assert b'data-inline-form="list-pending"' in page.data
+    assert b'data-inline-form="list-in_progress"' in page.data
+    assert b'data-inline-form="list-done"' in page.data
+    assert b'href="/tasks/new"' not in page.data
+
+
+def test_inline_list_task_persists_to_correct_status(client):
+    created = client.post("/tasks/new", data={
+        "title": "List inline task", "status": "in_progress", "priority": "high"
+    }, headers={"Accept": "application/json"})
+    assert created.status_code == 201
+    page = client.get("/?view=list")
+    assert b"List inline task" in page.data
+    assert b"High" in page.data
