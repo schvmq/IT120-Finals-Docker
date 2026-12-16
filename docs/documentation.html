@@ -42,26 +42,39 @@
   <tr><td class="label">Project Option</td><td>Option 2 — Develop a New System</td></tr>
   <tr><td class="label">Technology Stack</td><td>Flask (Python), PostgreSQL, SQLAlchemy, Gunicorn, Docker, Docker Compose</td></tr>
   <tr><td class="label">Software Design Pattern</td><td>Repository Pattern</td></tr>
-  <tr><td class="label">Repository</td><td>it-120-docker-activity (GitHub)</td></tr>
+  <tr><td class="label">Repository</td><td>IT120-Finals-Docker (GitHub), branch <span class="inline-code">main</span></td></tr>
 </table>
 
 <h2>1. System Overview</h2>
 <p>
-The Task Management System is a web-based application that allows a user to create, view,
-update, and delete tasks, assign tasks to a person, and track each task's status
-(<span class="inline-code">pending</span>, <span class="inline-code">in_progress</span>,
-<span class="inline-code">done</span>) through its lifecycle. The system was built specifically
-for this project (Option 2) so that the containerization work could be demonstrated end-to-end,
-from a clean application to a fully Dockerized, multi-container deployment.
+TaskFlow is a web-based task management workspace that lets a user create, view, update, and
+delete tasks, assign them to a team member, set a priority and due date, and track each task's
+status (<span class="inline-code">pending</span>, <span class="inline-code">in_progress</span>,
+<span class="inline-code">done</span>) through its lifecycle, on a dashboard with live statistics
+and a drag-and-drop Kanban board. The system was built specifically for this project (Option 2)
+so that the containerization work could be demonstrated end-to-end, from a clean application to a
+fully Dockerized, multi-container deployment.
 </p>
 <p><strong>Core features:</strong></p>
 <ul>
-  <li>Create a task with a title, description, and assignee</li>
-  <li>View all tasks, or filter the list by status</li>
-  <li>Edit a task's details and update its status</li>
-  <li>Delete a task</li>
+  <li>Dashboard with live statistics — total, in-progress, completed, and overdue task counts, plus a completion rate</li>
+  <li>Kanban board view (To Do / In Progress / Completed) with real drag-and-drop status changes (via a JSON API endpoint) and inline "quick create" forms per column</li>
+  <li>List view with a sortable table</li>
+  <li>Search (title, description, assignee) combined with status/priority filters and sort order (newest, oldest, due date, priority)</li>
+  <li>Create/edit tasks with validation: title, description, assignee, priority (low/medium/high), status, due date</li>
+  <li>Team member directory — add/remove members; removing a member unassigns their tasks instead of deleting them</li>
+  <li>Overdue detection based on due date and status</li>
   <li>A <span class="inline-code">/healthz</span> endpoint that verifies the application can reach the database — useful when demonstrating container health</li>
+  <li>An additive schema migration (<span class="inline-code">app/migrations.py</span>) so existing task data survives the upgrade to the new columns</li>
 </ul>
+<div class="note">
+  A separate, more ambitious branch (<span class="inline-code">feature/task-workspace-redesign</span>)
+  exists in this repository exploring multi-team/project workspaces and a frontend/backend folder
+  split. It is <strong>not merged into <span class="inline-code">main</span> and not part of this
+  submission</strong> — as of this writing it has 2 failing automated tests and an incomplete
+  restructuring (stale duplicate files at the repository root). This document describes only
+  <span class="inline-code">main</span>, which is fully tested and Docker-ready.
+</div>
 
 <h2>2. Technologies Used</h2>
 <table class="data">
@@ -114,25 +127,35 @@ exposing a simple, intention-revealing interface (e.g. <span class="inline-code"
 
 <h3>4.3 Reason for Selection</h3>
 <p>
-This project's core functionality is almost entirely database operations — creating tasks, listing
-and filtering them, updating their status, and deleting them. The project brief specifically lists
-"Managing database operations in inventory or student information systems" as a typical application
-of the Repository Pattern, which matches this Task Management System directly. Centralizing data
-access also keeps <span class="inline-code">routes.py</span> focused purely on HTTP concerns
-(reading form input, choosing a template, redirecting) rather than being mixed with SQLAlchemy
-session management.
+This project's core functionality is almost entirely database operations — creating tasks,
+searching/filtering/sorting them, updating their status (including via the Kanban drag-and-drop
+API), deleting them, and managing the team member directory, plus computing dashboard statistics
+on demand. The project brief specifically lists "Managing database operations in inventory or
+student information systems" as a typical application of the Repository Pattern, which matches
+this Task Management System directly. Centralizing data access also keeps
+<span class="inline-code">routes.py</span> focused purely on HTTP concerns (reading request
+arguments, validating form input, choosing a template, redirecting) rather than being mixed with
+SQLAlchemy session management.
 </p>
 
 <h3>4.4 Implementation</h3>
 <p>
-A single class, <span class="inline-code">TaskRepository</span>
-(<span class="inline-code">app/repositories/task_repository.py</span>), is the only part of the
-codebase that imports and queries the <span class="inline-code">Task</span> SQLAlchemy model
-directly. Every route in <span class="inline-code">app/routes.py</span> that needs task data
-calls a method on a shared <span class="inline-code">TaskRepository</span> instance instead of
-writing its own query. This keeps a single, consistent place to change how tasks are persisted
-or queried, and makes it straightforward to substitute a fake/in-memory repository for testing
-without needing a real database connection.
+Two repository classes apply the pattern consistently across the two entities in the system:
+<span class="inline-code">TaskRepository</span>
+(<span class="inline-code">app/repositories/task_repository.py</span>) for tasks, and
+<span class="inline-code">UserRepository</span>
+(<span class="inline-code">app/repositories/user_repository.py</span>) for team members. These
+are the only parts of the codebase that import and query the <span class="inline-code">Task</span>
+and <span class="inline-code">User</span> SQLAlchemy models directly. Every route in
+<span class="inline-code">app/routes.py</span> that needs task or member data calls a method on a
+shared repository instance — <span class="inline-code">search()</span> for the
+dashboard/board/list views, <span class="inline-code">get_stats()</span> for the dashboard
+counters, <span class="inline-code">create()</span>/<span class="inline-code">update()</span>/<span class="inline-code">delete()</span>
+for task mutations (including the JSON drag-and-drop endpoint), and
+<span class="inline-code">UserRepository.add()</span>/<span class="inline-code">remove()</span>
+for the member directory — instead of writing their own queries. This keeps a single, consistent
+place to change how data is persisted or queried per entity, and makes it straightforward to
+substitute a fake/in-memory repository for testing without needing a real database connection.
 </p>
 
 <div class="diagram">
@@ -173,29 +196,49 @@ without needing a real database connection.
         db.session.commit()
         return True</pre>
 
-<p><strong>Business logic (consumer of the repository — <span class="inline-code">routes.py</span>):</strong></p>
+<p><strong>Business logic (consumer of the repositories — <span class="inline-code">routes.py</span>):</strong></p>
 <pre>task_repo = TaskRepository()
+user_repo = UserRepository()
 
-@main_bp.route("/tasks/new", methods=["GET", "POST"])
-def new_task():
+@main_bp.route("/")
+def index():
+    tasks = task_repo.search(query=request.args.get("q", ""),
+                              status=request.args.get("status", ""),
+                              priority=request.args.get("priority", ""),
+                              sort=request.args.get("sort", "newest"))
+    stats = task_repo.get_stats()
+    return render_template("index.html", tasks=tasks, stats=stats, ...)
+
+@main_bp.route("/api/tasks/&lt;int:task_id&gt;/status", methods=["POST"])
+def board_status(task_id):
+    status = (request.get_json(silent=True) or {}).get("status")
+    if status not in STATUSES:
+        return jsonify({"ok": False, "error": "Invalid status"}), 400
+    if task_repo.update(task_id, status=status) is None:
+        return jsonify({"ok": False, "error": "Task not found"}), 404
+    return jsonify({"ok": True})
+
+@main_bp.route("/members", methods=["GET", "POST"])
+def members():
     if request.method == "POST":
-        title = request.form.get("title", "").strip()
-        ...
-        task_repo.create(title=title, description=description,
-                          assigned_to=assigned_to)
-        return redirect(url_for("main.index"))
-    ...</pre>
+        user_repo.add(request.form.get("name", "").strip(),
+                      request.form.get("email", "").strip() or None)
+        return redirect(url_for("main.members"))
+    return render_template("members.html", members=user_repo.all())</pre>
 
 <p class="small">
-Note how <span class="inline-code">new_task()</span> never imports SQLAlchemy or the
-<span class="inline-code">Task</span> model — it only knows about
-<span class="inline-code">task_repo.create(...)</span>.
+Note how none of these view functions import SQLAlchemy or the <span class="inline-code">Task</span>/<span class="inline-code">User</span>
+models, or write a query — they only call <span class="inline-code">task_repo.search(...)</span>,
+<span class="inline-code">task_repo.get_stats()</span>, <span class="inline-code">task_repo.update(...)</span>,
+and <span class="inline-code">user_repo.add(...)</span>/<span class="inline-code">user_repo.all()</span>.
+The dashboard counters, the Kanban board's contents and drag-and-drop status changes, and the
+member directory are all driven through these two repositories.
 </p>
 
 <h3>4.6 Architecture / Diagram</h3>
 <p>See Figure 1 above (Section 4.4), which illustrates the Browser → Routes → TaskRepository →
-Task Model → PostgreSQL flow and shows that only <span class="inline-code">TaskRepository</span>
-touches the database directly.</p>
+Task Model → PostgreSQL flow and shows that only the repository classes touch the database
+directly.</p>
 
 <h3>4.7 Benefits and Limitations</h3>
 <p><strong>Benefits:</strong></p>
@@ -253,14 +296,36 @@ CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "run:app"]</pre>
 </table>
 
 <h2>6. Testing Results</h2>
+<p>
+Automated regression tests (<span class="inline-code">tests/test_tasks.py</span>, run with
+<span class="inline-code">pytest</span>) cover the empty-workspace state, creating and filtering
+a task, editing a task and changing its status, invalid-input validation, deletion, the
+<span class="inline-code">/healthz</span> endpoint, the member directory and assignee selection,
+the drag-and-drop status API, and that removing a member unassigns rather than deletes their
+tasks. All 10 tests pass on <span class="inline-code">main</span>:
+</p>
+<pre>tests/test_tasks.py::test_empty_workspace PASSED
+tests/test_tasks.py::test_create_and_filter PASSED
+tests/test_tasks.py::test_edit_and_status PASSED
+tests/test_tasks.py::test_invalid_input PASSED
+tests/test_tasks.py::test_delete PASSED
+tests/test_tasks.py::test_health PASSED
+tests/test_tasks.py::test_member_directory_and_assignee PASSED
+tests/test_tasks.py::test_drag_drop_api_persists_status PASSED
+tests/test_tasks.py::test_member_deletion_unassigns_task_without_deleting_it PASSED
+tests/test_tasks.py::test_invalid_assignee_rejected PASSED
+======================== 10 passed ========================</pre>
 <div class="note">
-  Application logic (routes, templates, and the Repository Pattern CRUD flow) was verified with
-  an automated smoke test against the Flask app (task creation, listing, and the
-  <span class="inline-code">/healthz</span> check all passed). <strong>Fill in this section with
-  your own screenshots</strong> after running <span class="inline-code">docker compose up --build -d</span>
-  on your machine: image build output, <span class="inline-code">docker ps</span> showing both
-  containers running, the app loading in a browser at <span class="inline-code">localhost:8000</span>,
-  creating/editing/deleting a task, and <span class="inline-code">docker compose logs</span>.
+  <strong>Fill in this section with your own screenshots</strong> after running
+  <span class="inline-code">docker compose up --build -d</span> on your machine: image build
+  output, <span class="inline-code">docker ps</span> showing both containers running, the
+  dashboard and Kanban board loading in a browser at <span class="inline-code">localhost:8000</span>,
+  creating/editing a task, dragging a card between columns, adding a team member and assigning a
+  task to them, filtering/searching, and <span class="inline-code">docker compose logs</span>.
+  Also confirm that stopping and restarting the containers (<span class="inline-code">docker compose down</span>
+  then <span class="inline-code">up</span> again, without <span class="inline-code">-v</span>) keeps
+  previously created tasks and members, demonstrating that the <span class="inline-code">db_data</span>
+  volume persists data correctly.
 </div>
 
 <h2>7. Advantages and Limitations of Using Docker for This Project</h2>

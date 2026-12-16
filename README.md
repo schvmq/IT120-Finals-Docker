@@ -18,28 +18,35 @@ Design Pattern** to separate data-access logic from business logic.
 
 ## Software Design Pattern: Repository Pattern
 
-All database access for tasks is centralized in
-[`app/repositories/task_repository.py`](app/repositories/task_repository.py).
-Routes in `app/routes.py` call `TaskRepository` methods
-(`get_all`, `create`, `update`, `delete`, `filter_by_status`) and never
-touch SQLAlchemy queries directly. See `docs/documentation.md` (or the
-generated PDF) for the full write-up, diagram, and rationale required by
-the project brief.
+All database access is centralized in two repository classes:
+[`app/repositories/task_repository.py`](app/repositories/task_repository.py)
+for tasks and [`app/repositories/user_repository.py`](app/repositories/user_repository.py)
+for team members. Routes in `app/routes.py` call `TaskRepository` methods
+(`get_all`, `get_by_id`, `search`, `create`, `update`, `delete`, `get_stats`)
+and `UserRepository` methods (`all`, `get`, `add`, `remove`) and never touch
+SQLAlchemy queries directly. See `docs/documentation.pdf` for the full
+write-up, diagram, and rationale required by the project brief.
 
 ## Project Structure
 
 ```
 .
 ├── app/
-│   ├── __init__.py          # Flask app factory
-│   ├── models.py            # Task SQLAlchemy model
+│   ├── __init__.py          # Flask app factory, runs schema migrations on startup
+│   ├── models.py            # Task and User SQLAlchemy models
+│   ├── migrations.py        # Additive schema upgrade for existing databases
 │   ├── routes.py            # Routes / controllers (business logic)
 │   ├── repositories/
-│   │   └── task_repository.py  # Repository Pattern implementation
-│   ├── templates/           # Jinja2 templates
-│   └── static/style.css
+│   │   ├── task_repository.py  # Repository Pattern implementation (tasks)
+│   │   └── user_repository.py  # Repository Pattern implementation (team members)
+│   ├── templates/           # Jinja2 templates (dashboard, board, list, members, form)
+│   └── static/ (style.css, board.js)
+├── tests/
+│   └── test_tasks.py        # pytest regression tests (10 tests)
 ├── docs/
-│   └── documentation.md     # Project documentation (source for the PDF)
+│   ├── documentation.html   # Project documentation (source for the PDF)
+│   ├── documentation.pdf
+│   └── repository-pattern-diagram.svg
 ├── config.py                 # Reads all config from environment variables
 ├── run.py                    # App entry point
 ├── requirements.txt
@@ -48,6 +55,11 @@ the project brief.
 ├── .env.example
 └── README.md
 ```
+
+> **Note:** a separate branch, `feature/task-workspace-redesign`, contains further
+> in-progress work (multi-team/project workspaces, a frontend/backend folder split).
+> It is **not merged into `main`** — it currently has 2 failing automated tests and
+> an incomplete restructuring. Submit from `main`, which is fully tested.
 
 ## Prerequisites
 
