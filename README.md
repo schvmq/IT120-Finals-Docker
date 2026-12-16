@@ -3,7 +3,7 @@
 IT 120 (Integrative Programming and Technologies 2) Final Project —
 Containerization and Deployment of a Web-Based System Using Docker.
 
-A simple task management web app (create, assign, track status of tasks)
+A task management web app (Kanban workflow, inline creation, assignment, and tracking)
 built with **Flask** and **PostgreSQL**, packaged and run with **Docker**
 and **Docker Compose**. The application implements the **Repository
 Design Pattern** to separate data-access logic from business logic.
@@ -141,3 +141,39 @@ only if you intentionally want to wipe the database.
 - Remember to also produce: screenshots of `docker build`, `docker ps`,
   the running app in a browser, and a demonstration video uploaded to
   YouTube (Public or Unlisted) per the submission requirements.
+
+
+## Kanban Board and Team Members
+
+The workspace offers a Kanban board with **To do**, **In progress**, and **Completed** columns, along with a list view, priority and due-date tracking, filtering, and search.
+
+- Open **Team members** in the sidebar to add people to the database. These are stored in the PostgreSQL `users` table.
+- Use **＋ Add task** under any Kanban column to create a task without leaving the board. New tasks inherit that column's status.
+- Select a registered team member in the assignment dropdown. Tasks use the `tasks.assignee_id` foreign key.
+- Drag a card to another column to update its status. The change is persisted by `POST /api/tasks/<task_id>/status`.
+- You may also use the task's status dropdown, which is accessible without drag-and-drop.
+- Removing a member clears their task assignments without deleting their tasks.
+- Existing legacy text assignees remain visible until reassigned.
+
+**Scope:** Team members are saved database records, **not authenticated user accounts**. There is no login, password, or role-based access control. Use the app in a trusted local demonstration environment.
+
+For an existing database, the application applies an additive schema upgrade at startup for `assignee_id`, `priority`, and `due_date`. Do not run `docker compose down -v` unless you explicitly intend to erase the PostgreSQL data volume.
+
+## Verification
+
+From the project root after installing development dependencies:
+
+```bash
+pip install -r requirements.txt pytest
+python -m pytest tests -q
+```
+
+For the Docker demo:
+
+```bash
+docker compose up --build -d
+docker compose ps
+docker compose logs web
+```
+
+Then open `http://localhost:8000`. Add a member and a task, drag the task to In Progress, refresh the browser, and check that the status and assignment persist.
