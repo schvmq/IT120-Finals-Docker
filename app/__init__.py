@@ -18,5 +18,7 @@ def create_app():
         db.create_all()
         from app.migrations import upgrade_existing_tasks
         upgrade_existing_tasks()
+        from app.migrations import ensure_default_team
+        ensure_default_team()
 
     return app
