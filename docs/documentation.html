@@ -4,115 +4,94 @@
 <meta charset="utf-8">
 <style>
   @page { margin: 2.2cm 2cm; }
-  body { font-family: "Segoe UI", Arial, sans-serif; color: #1e293b; font-size: 13px; line-height: 1.55; }
-  h1 { font-size: 22px; color: #0f172a; margin-bottom: 0; }
-  h2 { font-size: 17px; color: #1e3a8a; border-bottom: 2px solid #2563eb; padding-bottom: 4px; margin-top: 30px; }
-  h3 { font-size: 14px; color: #334155; margin-top: 18px; }
-  .subtitle { color: #64748b; font-size: 13px; margin-top: 4px; }
-  .cover { text-align: center; margin-top: 10px; margin-bottom: 30px; }
-  .meta-table { width: 100%; border-collapse: collapse; margin: 14px 0 28px; }
-  .meta-table td { border: 1px solid #cbd5e1; padding: 6px 10px; font-size: 12px; }
-  .meta-table td.label { background: #f1f5f9; font-weight: bold; width: 180px; }
-  table.data { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 12px; }
-  table.data th, table.data td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
-  table.data th { background: #eff6ff; color: #1e3a8a; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #000000; background: #ffffff; font-size: 12px; line-height: 1.5; }
+  h1 { font-size: 20px; color: #000000; margin-bottom: 4px; }
+  h2 { font-size: 15px; color: #000000; border-bottom: 1px solid #000000; padding-bottom: 3px; margin-top: 24px; }
+  h3 { font-size: 13px; color: #000000; margin-top: 14px; }
+  .subtitle { color: #000000; font-size: 12px; margin-top: 2px; }
+  .cover { text-align: center; margin-top: 8px; margin-bottom: 22px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 11.5px; }
+  th, td { border: 1px solid #000000; padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { background: #f2f2f2; font-weight: bold; }
+  td.label { background: #f2f2f2; font-weight: bold; width: 180px; }
   code, pre { font-family: "Consolas", "Courier New", monospace; }
-  pre { background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 6px; font-size: 11px; overflow-x: auto; line-height: 1.5; }
-  .inline-code { background: #eef2ff; color: #3730a3; padding: 1px 5px; border-radius: 4px; }
-  .diagram { text-align: center; margin: 18px 0; }
-  .diagram img { width: 100%; max-width: 620px; }
-  .note { background: #fffbeb; border-left: 4px solid #d97706; padding: 8px 12px; font-size: 12px; margin: 12px 0; }
+  pre { background: #f8f8f8; color: #000000; border: 1px solid #000000; padding: 9px 11px; font-size: 10.5px; overflow-x: auto; line-height: 1.4; }
+  .inline-code { font-family: "Consolas", "Courier New", monospace; font-size: 11px; }
+  .diagram { text-align: center; margin: 14px 0; page-break-inside: avoid; }
+  .diagram img { width: 100%; max-width: 620px; border: 1px solid #000000; }
+  .caption { font-size: 10.5px; margin-top: 5px; }
   ul, ol { margin-top: 4px; }
-  li { margin-bottom: 4px; }
+  li { margin-bottom: 3px; }
   .page-break { page-break-before: always; }
-  .small { font-size: 11px; color: #64748b; }
 </style>
 </head>
 <body>
 
 <div class="cover">
-  <h1>Task Management System</h1>
-  <div class="subtitle">Dockerized Application — Containerization and Deployment of a Web-Based System Using Docker</div>
-  <div class="subtitle">IT 120 — Integrative Programming and Technologies 2 &nbsp;|&nbsp; 1st Semester, 2026–2027</div>
+  <h1>Task Management System (TaskFlow)</h1>
+  <div class="subtitle">Dockerized Application: Containerization and Deployment of a Web-Based System Using Docker</div>
+  <div class="subtitle">IT 120 — Integrative Programming and Technologies 2 | 1st Semester, 2026–2027</div>
   <div class="subtitle">College of Computing and Information Sciences, Caraga State University</div>
 </div>
 
-<table class="meta-table">
-  <tr><td class="label">Project Title</td><td>Task Management System (Dockerized)</td></tr>
+<table>
+  <tr><td class="label">Project Title</td><td>Task Management System — TaskFlow (Dockerized)</td></tr>
   <tr><td class="label">Project Option</td><td>Option 2 — Develop a New System</td></tr>
-  <tr><td class="label">Technology Stack</td><td>Flask (Python), PostgreSQL, SQLAlchemy, Gunicorn, Docker, Docker Compose</td></tr>
-  <tr><td class="label">Software Design Pattern</td><td>Repository Pattern</td></tr>
-  <tr><td class="label">Repository</td><td>IT120-Finals-Docker (GitHub), branch <span class="inline-code">main</span></td></tr>
+  <tr><td class="label">Technology Stack</td><td>Python 3.12, Flask 3, SQLAlchemy, PostgreSQL 16, Gunicorn, Docker, Docker Compose</td></tr>
+  <tr><td class="label">Software Design Pattern</td><td>Repository Pattern (<span class="inline-code">TaskRepository</span>, <span class="inline-code">TeamRepository</span>, <span class="inline-code">UserRepository</span>)</td></tr>
+  <tr><td class="label">GitHub Repository</td><td>IT120-Finals-Docker (branch <span class="inline-code">main</span>)</td></tr>
   <tr><td class="label">Group Members</td><td>[Insert 5 Group Member Names Here]</td></tr>
 </table>
 
 <h2>1. System Overview</h2>
 <p>
-TaskFlow is a web-based task management workspace that lets a user create, view, update, and
-delete tasks, assign them to a team member, set a priority and due date, and track each task's
-status (<span class="inline-code">pending</span>, <span class="inline-code">in_progress</span>,
-<span class="inline-code">done</span>) through its lifecycle, on a dashboard with live statistics
-and a drag-and-drop Kanban board. The system was built specifically for this project (Option 2)
-so that the containerization work could be demonstrated end-to-end, from a clean application to a
-fully Dockerized, multi-container deployment.
+  TaskFlow is a web-based, multi-team task management application developed specifically for this project (Option 2).
+  It enables teams to create, assign, prioritize, filter, and track tasks across workflow stages
+  (<span class="inline-code">pending</span>, <span class="inline-code">in_progress</span>, <span class="inline-code">done</span>),
+  and is packaged and deployed as a multi-container application using Docker and Docker Compose.
 </p>
-<p><strong>Core features:</strong></p>
+<p><strong>Core Features:</strong></p>
 <ul>
-  <li>Dashboard with live statistics — total, in-progress, completed, and overdue task counts, plus a completion rate</li>
-  <li>Kanban board view (To Do / In Progress / Completed) with real drag-and-drop status changes (via a JSON API endpoint) and inline "quick create" forms per column</li>
-  <li>List view with a sortable table</li>
-  <li>Search (title, description, assignee) combined with status/priority filters and sort order (newest, oldest, due date, priority)</li>
-  <li>Create/edit tasks with validation: title, description, assignee, priority (low/medium/high), status, due date</li>
-  <li>Team member directory — add/remove members; removing a member unassigns their tasks instead of deleting them</li>
-  <li>Overdue detection based on due date and status</li>
-  <li>A <span class="inline-code">/healthz</span> endpoint that verifies the application can reach the database — useful when demonstrating container health</li>
-  <li>An additive schema migration (<span class="inline-code">app/migrations.py</span>) so existing task data survives the upgrade to the new columns</li>
+  <li><strong>Team Workspaces:</strong> Active team selector in the sidebar (<span class="inline-code">TEAMS</span>) that scopes tasks, dashboard metrics, and team member assignments to the selected team.</li>
+  <li><strong>Dashboard Summary Cards:</strong> Three team-scoped summary cards displaying <em>Total tasks</em>, <em>Due Soon</em> (due today or within the next 3 days), and <em>Overdue</em> counts.</li>
+  <li><strong>Kanban Board View:</strong> Three columns (<em>To do</em>, <em>In progress</em>, <em>Completed</em>) with drag-and-drop status updates via a JSON API endpoint, per-column inline task creation, and status dropdowns.</li>
+  <li><strong>Grouped List View:</strong> ClickUp-style task list grouped by status with inline task creation per status group.</li>
+  <li><strong>Search, Filter, and Sort:</strong> Search by title, description, or assignee combined with status/priority filters and sort order (newest, oldest, priority, due date).</li>
+  <li><strong>Team Member Directory:</strong> Add/remove members and manage team membership at <span class="inline-code">/members</span>; removing a member unassigns their tasks rather than deleting them.</li>
+  <li><strong>Health &amp; Schema Migration:</strong> A <span class="inline-code">/healthz</span> endpoint that verifies database connectivity and <span class="inline-code">backend/app/migrations.py</span> for additive schema upgrades on startup.</li>
 </ul>
-<div class="note">
-  A separate, more ambitious branch (<span class="inline-code">feature/task-workspace-redesign</span>)
-  exists in this repository exploring multi-team/project workspaces and a frontend/backend folder
-  split. It is <strong>not merged into <span class="inline-code">main</span> and not part of this
-  submission</strong> — as of this writing it has 2 failing automated tests and an incomplete
-  restructuring (stale duplicate files at the repository root). This document describes only
-  <span class="inline-code">main</span>, which is fully tested and Docker-ready.
-</div>
 
 <h2>2. Technologies Used</h2>
-<table class="data">
+<table>
   <tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr>
-  <tr><td>Backend / Web Framework</td><td>Flask 3 (Python 3.12)</td><td>Routing, request handling, server-rendered HTML views</td></tr>
-  <tr><td>ORM</td><td>SQLAlchemy (Flask-SQLAlchemy)</td><td>Maps the <span class="inline-code">Task</span> model to the database table</td></tr>
-  <tr><td>Database</td><td>PostgreSQL 16 (Alpine image)</td><td>Persistent storage for task records</td></tr>
-  <tr><td>WSGI Server</td><td>Gunicorn</td><td>Runs the Flask app inside the container in a production-style manner</td></tr>
-  <tr><td>Containerization</td><td>Docker</td><td>Packages the application and its runtime environment into a portable image</td></tr>
-  <tr><td>Orchestration</td><td>Docker Compose</td><td>Defines and runs the two-service (web + db) multi-container application</td></tr>
+  <tr><td>Backend Framework</td><td>Flask 3 (Python 3.12)</td><td>Routing, session-based active team handling, HTML rendering, JSON APIs</td></tr>
+  <tr><td>Frontend Views &amp; Assets</td><td>Jinja2, HTML, CSS, JavaScript</td><td>Separated in <span class="inline-code">frontend/templates/</span> and <span class="inline-code">frontend/static/</span></td></tr>
+  <tr><td>ORM</td><td>Flask-SQLAlchemy</td><td>Maps <span class="inline-code">Task</span>, <span class="inline-code">Team</span>, and <span class="inline-code">User</span> models to PostgreSQL</td></tr>
+  <tr><td>Database</td><td>PostgreSQL 16 (Alpine)</td><td>Persistent relational storage for teams, members, and tasks</td></tr>
+  <tr><td>WSGI Server</td><td>Gunicorn</td><td>Serves the Flask application inside the container on port 8000</td></tr>
+  <tr><td>Containerization</td><td>Docker &amp; Docker Compose</td><td>Packages <span class="inline-code">backend/</span> + <span class="inline-code">frontend/</span> and orchestrates <span class="inline-code">web</span> + <span class="inline-code">db</span></td></tr>
 </table>
 
 <h2>3. Docker Architecture</h2>
 <p>
-The application is split into two containers, defined and orchestrated together with
-<span class="inline-code">docker-compose.yml</span>:
+  The application is split into two services orchestrated by <span class="inline-code">docker-compose.yml</span>:
 </p>
-<table class="data">
-  <tr><th>Service</th><th>Image</th><th>Role</th></tr>
-  <tr><td><span class="inline-code">web</span></td><td>Built from local <span class="inline-code">Dockerfile</span> (python:3.12-slim base)</td><td>Runs the Flask application via Gunicorn, listens on port 8000</td></tr>
-  <tr><td><span class="inline-code">db</span></td><td>postgres:16-alpine</td><td>Stores task data; data persisted via the named volume <span class="inline-code">db_data</span></td></tr>
+<table>
+  <tr><th>Service</th><th>Container / Image</th><th>Role</th></tr>
+  <tr><td><span class="inline-code">web</span></td><td><span class="inline-code">task-mgmt-web</span> (<span class="inline-code">it120-web</span>, built from <span class="inline-code">backend/Dockerfile</span>)</td><td>Runs Flask via Gunicorn on port 8000, serving <span class="inline-code">backend/</span> and <span class="inline-code">frontend/</span></td></tr>
+  <tr><td><span class="inline-code">db</span></td><td><span class="inline-code">task-mgmt-db</span> (<span class="inline-code">postgres:16-alpine</span>)</td><td>PostgreSQL 16 database persisting data to named volume <span class="inline-code">db_data</span></td></tr>
 </table>
-
-<p>Request flow:</p>
-<p class="small"><strong>Web Browser → (mapped port) → web container (Flask/Gunicorn) → (Compose network) → db container (PostgreSQL)</strong></p>
 
 <div class="diagram">
   <img src="docker-architecture-diagram.svg">
-  <div class="small">Figure 1 — Multi-Container Docker Architecture: Browser connects via port 8000:8000 to task-mgmt-web, which communicates with task-mgmt-db over the Compose network and persists data in db_data.</div>
+  <div class="caption">Figure 1 — Multi-Container Docker Architecture: Browser connects via port 8000:8000 to task-mgmt-web, which communicates with task-mgmt-db over the Compose network and persists data in db_data.</div>
 </div>
 
 <ul>
-  <li><strong>Port Mapping:</strong> host port <span class="inline-code">${WEB_PORT:-8000}</span> is mapped to container port <span class="inline-code">8000</span>, so the app is reachable at <span class="inline-code">http://localhost:8000</span>.</li>
-  <li><strong>Environment Variables:</strong> database credentials, the Flask secret key, and the host port are all supplied via environment variables (<span class="inline-code">.env</span>, git-ignored) — no secrets are hard-coded in the source or committed to the repository.</li>
-  <li><strong>Volumes:</strong> the <span class="inline-code">db_data</span> named volume persists PostgreSQL's data directory, so task data survives container restarts and <span class="inline-code">docker compose down</span> (without <span class="inline-code">-v</span>).</li>
-  <li><strong>Networking:</strong> Docker Compose creates a default network shared by both services; the <span class="inline-code">web</span> service reaches the database using the service name <span class="inline-code">db</span> as its hostname.</li>
-  <li><strong>Health Check:</strong> the <span class="inline-code">db</span> service defines a <span class="inline-code">pg_isready</span> healthcheck, and <span class="inline-code">web</span> uses <span class="inline-code">depends_on: condition: service_healthy</span> so the application only starts once the database is actually ready to accept connections.</li>
+  <li><strong>Port Mapping:</strong> Host port <span class="inline-code">${WEB_PORT:-8000}</span> maps to container port <span class="inline-code">8000</span> (<span class="inline-code">http://localhost:8000</span>).</li>
+  <li><strong>Environment Variables:</strong> <span class="inline-code">SECRET_KEY</span>, <span class="inline-code">POSTGRES_USER</span>, <span class="inline-code">POSTGRES_PASSWORD</span>, and <span class="inline-code">POSTGRES_DB</span> are configured via <span class="inline-code">.env</span> (modeled on <span class="inline-code">.env.example</span>, git-ignored).</li>
+  <li><strong>Volume Management:</strong> Named volume <span class="inline-code">db_data</span> mounts at <span class="inline-code">/var/lib/postgresql/data</span> so data survives container restarts and <span class="inline-code">docker compose down</span>.</li>
+  <li><strong>Networking &amp; Health Check:</strong> <span class="inline-code">web</span> reaches PostgreSQL via hostname <span class="inline-code">db</span> on port <span class="inline-code">5432</span> and waits for <span class="inline-code">db</span> to pass <span class="inline-code">pg_isready</span> (<span class="inline-code">condition: service_healthy</span>).</li>
 </ul>
 
 <div class="page-break"></div>
@@ -124,276 +103,195 @@ The application is split into two containers, defined and orchestrated together 
 
 <h3>4.2 Purpose</h3>
 <p>
-The Repository Pattern introduces a dedicated layer that is solely responsible for data-access
-operations (creating, reading, updating, and deleting records). It sits between the application's
-business logic and the underlying persistence mechanism (in this case, PostgreSQL via SQLAlchemy),
-exposing a simple, intention-revealing interface (e.g. <span class="inline-code">get_all()</span>,
-<span class="inline-code">create(...)</span>) instead of raw queries.
+  The Repository Pattern separates data-access operations from business and HTTP handling logic. It provides
+  a centralized layer that encapsulates database queries and persistence behind clean, domain-oriented methods
+  instead of scattering ORM queries across route handlers.
 </p>
 
 <h3>4.3 Reason for Selection</h3>
 <p>
-This project's core functionality is almost entirely database operations — creating tasks,
-searching/filtering/sorting them, updating their status (including via the Kanban drag-and-drop
-API), deleting them, and managing the team member directory, plus computing dashboard statistics
-on demand. The project brief specifically lists "Managing database operations in inventory or
-student information systems" as a typical application of the Repository Pattern, which matches
-this Task Management System directly. Centralizing data access also keeps
-<span class="inline-code">routes.py</span> focused purely on HTTP concerns (reading request
-arguments, validating form input, choosing a template, redirecting) rather than being mixed with
-SQLAlchemy session management.
+  TaskFlow relies heavily on structured data operations: team-scoped task searches, priority/status filtering,
+  sorting, deadline statistics (<span class="inline-code">Total tasks</span>, <span class="inline-code">Due Soon</span>,
+  <span class="inline-code">Overdue</span>), team membership management, and drag-and-drop status updates.
+  Centralizing these queries in repository classes keeps <span class="inline-code">backend/app/routes.py</span>
+  focused on HTTP validation, session state, and rendering.
 </p>
 
 <h3>4.4 Implementation</h3>
 <p>
-Two repository classes apply the pattern consistently across the two entities in the system:
-<span class="inline-code">TaskRepository</span>
-(<span class="inline-code">app/repositories/task_repository.py</span>) for tasks, and
-<span class="inline-code">UserRepository</span>
-(<span class="inline-code">app/repositories/user_repository.py</span>) for team members. These
-are the only parts of the codebase that import and query the <span class="inline-code">Task</span>
-and <span class="inline-code">User</span> SQLAlchemy models directly. Every route in
-<span class="inline-code">app/routes.py</span> that needs task or member data calls a method on a
-shared repository instance — <span class="inline-code">search()</span> for the
-dashboard/board/list views, <span class="inline-code">get_stats()</span> for the dashboard
-counters, <span class="inline-code">create()</span>/<span class="inline-code">update()</span>/<span class="inline-code">delete()</span>
-for task mutations (including the JSON drag-and-drop endpoint), and
-<span class="inline-code">UserRepository.add()</span>/<span class="inline-code">remove()</span>
-for the member directory — instead of writing their own queries. This keeps a single, consistent
-place to change how data is persisted or queried per entity, and makes it straightforward to
-substitute a fake/in-memory repository for testing without needing a real database connection.
+  Three repository classes implement the pattern consistently in <span class="inline-code">backend/app/repositories/</span>:
 </p>
-
-<div class="diagram">
-  <img src="repository-pattern-diagram.svg">
-  <div class="small">Figure 2 — Repository Pattern: Routes depend on the TaskRepository abstraction, which is the only component that talks to the Task model and the PostgreSQL database.</div>
-</div>
+<ul>
+  <li><span class="inline-code">TaskRepository</span> (<span class="inline-code">task_repository.py</span>): <span class="inline-code">get_all</span>, <span class="inline-code">get_by_id</span>, <span class="inline-code">search</span>, <span class="inline-code">create</span>, <span class="inline-code">update</span>, <span class="inline-code">delete</span>, <span class="inline-code">get_stats</span> (all team-scoped via <span class="inline-code">team_id</span>).</li>
+  <li><span class="inline-code">TeamRepository</span> (<span class="inline-code">team_repository.py</span>): <span class="inline-code">all</span>, <span class="inline-code">get</span>, <span class="inline-code">create</span>, <span class="inline-code">members</span>, <span class="inline-code">add_member</span>, <span class="inline-code">remove_member</span>.</li>
+  <li><span class="inline-code">UserRepository</span> (<span class="inline-code">user_repository.py</span>): <span class="inline-code">all</span>, <span class="inline-code">get</span>, <span class="inline-code">add</span>, <span class="inline-code">remove</span> (safely unassigns tasks before deleting a user).</li>
+</ul>
 
 <h3>4.5 Code Implementation</h3>
-<p><strong>Repository (data-access layer):</strong></p>
+<p><strong>Data-access layer (<span class="inline-code">backend/app/repositories/task_repository.py</span> &amp; <span class="inline-code">team_repository.py</span>):</strong></p>
 <pre>class TaskRepository:
-    """Encapsulates all CRUD operations for the Task entity."""
+    def get_by_id(self, task_id: int, team_id=None) -> Optional[Task]:
+        task = db.session.get(Task, task_id)
+        return task if task and (team_id is None or task.team_id == team_id) else None
 
-    def get_all(self):
-        return Task.query.order_by(Task.created_at.desc()).all()
-
-    def create(self, title, description, assigned_to, status="pending"):
-        task = Task(title=title, description=description,
-                    assigned_to=assigned_to, status=status)
-        db.session.add(task)
-        db.session.commit()
-        return task
-
-    def update(self, task_id, **fields):
-        task = self.get_by_id(task_id)
+    def update(self, task_id: int, team_id=None, **fields) -> Optional[Task]:
+        task = self.get_by_id(task_id, team_id)
         if task is None:
             return None
+        allowed = {"title", "description", "assigned_to", "assignee_id", "status", "priority", "due_date"}
         for key, value in fields.items():
-            if hasattr(task, key):
+            if key in allowed:
                 setattr(task, key, value)
         db.session.commit()
         return task
 
-    def delete(self, task_id):
-        task = self.get_by_id(task_id)
-        if task is None:
-            return False
-        db.session.delete(task)
-        db.session.commit()
-        return True</pre>
+class TeamRepository:
+    def members(self, team_id):
+        team = self.get(team_id)
+        return sorted(team.members, key=lambda m: m.name.lower()) if team else []</pre>
 
-<p><strong>Business logic (consumer of the repositories — <span class="inline-code">routes.py</span>):</strong></p>
+<p><strong>Route consumer (<span class="inline-code">backend/app/routes.py</span>):</strong></p>
 <pre>task_repo = TaskRepository()
 user_repo = UserRepository()
-
-@main_bp.route("/")
-def index():
-    tasks = task_repo.search(query=request.args.get("q", ""),
-                              status=request.args.get("status", ""),
-                              priority=request.args.get("priority", ""),
-                              sort=request.args.get("sort", "newest"))
-    stats = task_repo.get_stats()
-    return render_template("index.html", tasks=tasks, stats=stats, ...)
+team_repo = TeamRepository()
 
 @main_bp.route("/api/tasks/&lt;int:task_id&gt;/status", methods=["POST"])
 def board_status(task_id):
     status = (request.get_json(silent=True) or {}).get("status")
     if status not in STATUSES:
         return jsonify({"ok": False, "error": "Invalid status"}), 400
-    if task_repo.update(task_id, status=status) is None:
+    if task_repo.update(task_id, team_id=current_team().id, status=status) is None:
         return jsonify({"ok": False, "error": "Task not found"}), 404
-    return jsonify({"ok": True})
-
-@main_bp.route("/members", methods=["GET", "POST"])
-def members():
-    if request.method == "POST":
-        user_repo.add(request.form.get("name", "").strip(),
-                      request.form.get("email", "").strip() or None)
-        return redirect(url_for("main.members"))
-    return render_template("members.html", members=user_repo.all())</pre>
-
-<p class="small">
-Note how none of these view functions import SQLAlchemy or the <span class="inline-code">Task</span>/<span class="inline-code">User</span>
-models, or write a query — they only call <span class="inline-code">task_repo.search(...)</span>,
-<span class="inline-code">task_repo.get_stats()</span>, <span class="inline-code">task_repo.update(...)</span>,
-and <span class="inline-code">user_repo.add(...)</span>/<span class="inline-code">user_repo.all()</span>.
-The dashboard counters, the Kanban board's contents and drag-and-drop status changes, and the
-member directory are all driven through these two repositories.
-</p>
+    return jsonify({"ok": True})</pre>
 
 <h3>4.6 Architecture / Diagram</h3>
-<p>See Figure 2 above (Section 4.4), which illustrates the Browser → Routes → TaskRepository →
-Task Model → PostgreSQL flow and shows that only the repository classes touch the database
-directly.</p>
+<div class="diagram">
+  <img src="repository-pattern-diagram.svg">
+  <div class="caption">Figure 2 — Repository Pattern Architecture: Routes depend on TaskRepository, TeamRepository, and UserRepository, which isolate all SQLAlchemy and PostgreSQL access.</div>
+</div>
 
 <h3>4.7 Benefits and Limitations</h3>
 <p><strong>Benefits:</strong></p>
 <ul>
-  <li><strong>Separation of concerns:</strong> HTTP/business logic in routes is cleanly separated from persistence logic.</li>
-  <li><strong>Maintainability:</strong> a change to how tasks are queried or stored only requires editing <span class="inline-code">TaskRepository</span>.</li>
-  <li><strong>Testability:</strong> the repository can be mocked or replaced with an in-memory fake for unit testing routes without a real database.</li>
-  <li><strong>Readability:</strong> route handlers read as business steps (<span class="inline-code">task_repo.create(...)</span>) rather than raw ORM/SQL calls.</li>
+  <li><strong>Separation of concerns:</strong> Routes handle HTTP/session logic while repositories handle persistence.</li>
+  <li><strong>Maintainability:</strong> Query changes (such as team scoping or deadline filtering) are localized to repository classes.</li>
+  <li><strong>Reusability &amp; Testability:</strong> Multiple routes reuse the same repository methods, and data access can be tested or mocked cleanly.</li>
 </ul>
 <p><strong>Limitations:</strong></p>
 <ul>
-  <li>For a system this small, the pattern adds a layer of indirection that a trivial CRUD app technically doesn't require.</li>
-  <li>The repository here is tied to SQLAlchemy models rather than being fully storage-agnostic (e.g. it would need an interface/abstract base class to formally support swapping to a completely different persistence technology).</li>
-  <li>Does not by itself handle cross-entity transactions — those would need an additional service/unit-of-work layer as the system grows.</li>
+  <li>Adds an extra abstraction layer for smaller CRUD endpoints.</li>
+  <li>Repositories currently return SQLAlchemy model instances rather than plain DTOs, coupling callers to model attributes.</li>
 </ul>
 
 <div class="page-break"></div>
 
 <h2>5. Docker Implementation Details</h2>
 
-<h3>5.1 Dockerfile</h3>
+<h3>5.1 Dockerfile (<span class="inline-code">backend/Dockerfile</span>)</h3>
 <pre>FROM python:3.12-slim
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
 
-WORKDIR /app
-
-COPY requirements.txt .
+# Docker's context is the repository root, keeping separate frontend/backend trees.
+WORKDIR /workspace/backend
+COPY backend/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
+COPY backend/ /workspace/backend/
+COPY frontend/ /workspace/frontend/
 
 EXPOSE 8000
-
 CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "run:app"]</pre>
 
-<h3>5.2 docker-compose.yml (summary)</h3>
+<h3>5.2 docker-compose.yml Summary</h3>
 <ul>
-  <li><span class="inline-code">web</span> service — builds from the local Dockerfile, maps <span class="inline-code">8000:8000</span>, depends on <span class="inline-code">db</span> being healthy, reads DB credentials from environment variables.</li>
-  <li><span class="inline-code">db</span> service — <span class="inline-code">postgres:16-alpine</span>, persists data to the <span class="inline-code">db_data</span> named volume, has a <span class="inline-code">pg_isready</span> healthcheck.</li>
+  <li><span class="inline-code">web</span>: Builds from repository root context using <span class="inline-code">backend/Dockerfile</span>, maps <span class="inline-code">8000:8000</span>, injects DB environment variables, and waits on <span class="inline-code">db</span> healthcheck.</li>
+  <li><span class="inline-code">db</span>: Uses <span class="inline-code">postgres:16-alpine</span>, mounts <span class="inline-code">db_data:/var/lib/postgresql/data</span>, and runs <span class="inline-code">pg_isready</span> healthcheck every 5s.</li>
 </ul>
 
-<h3>5.3 Container Lifecycle Commands Demonstrated</h3>
-<table class="data">
+<h3>5.3 Container Lifecycle Commands</h3>
+<table>
   <tr><th>Operation</th><th>Command</th></tr>
-  <tr><td>Build &amp; start</td><td><span class="inline-code">docker compose up --build -d</span></td></tr>
-  <tr><td>List running containers</td><td><span class="inline-code">docker ps</span></td></tr>
-  <tr><td>View logs</td><td><span class="inline-code">docker logs task-mgmt-web</span></td></tr>
-  <tr><td>Inspect</td><td><span class="inline-code">docker inspect task-mgmt-web</span></td></tr>
-  <tr><td>Stop</td><td><span class="inline-code">docker stop task-mgmt-web</span></td></tr>
-  <tr><td>Start</td><td><span class="inline-code">docker start task-mgmt-web</span></td></tr>
-  <tr><td>Remove</td><td><span class="inline-code">docker rm task-mgmt-web</span></td></tr>
-  <tr><td>Tear down</td><td><span class="inline-code">docker compose down</span></td></tr>
+  <tr><td>Build &amp; start Compose</td><td><span class="inline-code">docker compose up --build -d</span></td></tr>
+  <tr><td>List running containers</td><td><span class="inline-code">docker ps</span> / <span class="inline-code">docker compose ps</span></td></tr>
+  <tr><td>View logs</td><td><span class="inline-code">docker logs task-mgmt-web</span> / <span class="inline-code">docker compose logs</span></td></tr>
+  <tr><td>Inspect container</td><td><span class="inline-code">docker inspect task-mgmt-web</span></td></tr>
+  <tr><td>Stop / Start / Remove</td><td><span class="inline-code">docker stop task-mgmt-web</span> / <span class="inline-code">docker start task-mgmt-web</span> / <span class="inline-code">docker rm task-mgmt-web</span></td></tr>
+  <tr><td>Stop Compose services</td><td><span class="inline-code">docker compose down</span></td></tr>
 </table>
 
 <h3>5.4 Verified Docker Build, Runtime &amp; Persistence Output</h3>
-<p>The following outputs were captured directly from running Docker Compose on <span class="inline-code">main</span>:</p>
-<pre>Docker version 29.10.2, build 57d3ebd
+<pre>$ docker --version &amp;&amp; docker compose version
+Docker version 29.10.2, build 57d3ebd
 Docker Compose version v5.8.1
 
 $ docker images it120-web
 IMAGE              ID             DISK USAGE   CONTENT SIZE   EXTRA
-it120-web:latest   db872c5a711f        237MB         57.1MB   U
+it120-web:latest   56eb6c730205        237MB         57.1MB   U
 
 $ docker compose ps
 NAME            IMAGE                COMMAND                  SERVICE   CREATED         STATUS                   PORTS
-task-mgmt-db    postgres:16-alpine   "docker-entrypoint.s…"   db        6 minutes ago   Up 6 minutes (healthy)   5432/tcp
-task-mgmt-web   it120-web            "gunicorn --bind 0.0…"   web       6 minutes ago   Up 6 minutes             0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
-
-$ docker volume ls --filter "name=it120"
-DRIVER    VOLUME NAME
-local     it120_db_data
+task-mgmt-db    postgres:16-alpine   "docker-entrypoint.s…"   db        12 seconds ago  Up 12 seconds (healthy)  5432/tcp
+task-mgmt-web   it120-web            "gunicorn --bind 0.0…"   web       12 seconds ago  Up 6 seconds             0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
 
 $ docker logs task-mgmt-web --tail 5
-[2026-12-16 19:55:20 +0000] [1] [INFO] Starting gunicorn 22.0.0
-[2026-12-16 19:55:20 +0000] [1] [INFO] Listening at: http://0.0.0.0:8000 (1)
-[2026-12-16 19:55:20 +0000] [1] [INFO] Using worker: sync
-[2026-12-16 19:55:20 +0000] [7] [INFO] Booting worker with pid: 7
-[2026-12-16 19:55:20 +0000] [8] [INFO] Booting worker with pid: 8</pre>
+[2026-12-16 20:11:07 +0000] [1] [INFO] Starting gunicorn 22.0.0
+[2026-12-16 20:11:07 +0000] [1] [INFO] Listening at: http://0.0.0.0:8000 (1)
+[2026-12-16 20:11:07 +0000] [1] [INFO] Using worker: sync
+[2026-12-16 20:11:07 +0000] [7] [INFO] Booting worker with pid: 7
+[2026-12-16 20:11:07 +0000] [8] [INFO] Booting worker with pid: 8</pre>
 <p>
   <strong>Health &amp; Persistence Verification:</strong> <span class="inline-code">GET http://localhost:8000/healthz</span>
-  returned <span class="inline-code">{"status": "ok"}</span> (HTTP 200). A task created via
-  <span class="inline-code">POST /tasks/new</span> remained present after running
-  <span class="inline-code">docker compose down</span> followed by
-  <span class="inline-code">docker compose up -d</span>, confirming that the
-  <span class="inline-code">it120_db_data</span> volume persists PostgreSQL data across container recreation.
+  returned <span class="inline-code">{"active_project_id": 1, "database": "connected", "status": "ok"}</span>.
+  After creating the task <em>Verify Docker Compose</em> and running <span class="inline-code">docker compose down</span>
+  followed by <span class="inline-code">docker compose up -d</span>, the task remained persisted in PostgreSQL via
+  the <span class="inline-code">it120_db_data</span> volume.
 </p>
 
-<h2>6. Testing Results</h2>
+<div class="page-break"></div>
+
+<h2>6. Testing &amp; Live Application Screenshots</h2>
 <p>
-Automated regression tests (<span class="inline-code">tests/test_tasks.py</span>, run with
-<span class="inline-code">pytest</span>) cover the empty-workspace state, creating and filtering
-a task, editing a task and changing its status, invalid-input validation, deletion, the
-<span class="inline-code">/healthz</span> endpoint, the member directory and assignee selection,
-the drag-and-drop status API, and that removing a member unassigns rather than deletes their
-tasks. All 10 tests pass on <span class="inline-code">main</span>:
+  The test suite in <span class="inline-code">backend/tests/test_tasks.py</span> contains 20 automated tests covering
+  CRUD, filtering, drag-and-drop API, team scoping, member assignment, deadline dashboard counts, and grouped
+  list inline creation. Below are screenshots captured from the live containerized application at
+  <span class="inline-code">http://localhost:8000</span>:
 </p>
-<pre>tests/test_tasks.py::test_empty_workspace PASSED
-tests/test_tasks.py::test_create_and_filter PASSED
-tests/test_tasks.py::test_edit_and_status PASSED
-tests/test_tasks.py::test_invalid_input PASSED
-tests/test_tasks.py::test_delete PASSED
-tests/test_tasks.py::test_health PASSED
-tests/test_tasks.py::test_member_directory_and_assignee PASSED
-tests/test_tasks.py::test_drag_drop_api_persists_status PASSED
-tests/test_tasks.py::test_member_deletion_unassigns_task_without_deleting_it PASSED
-tests/test_tasks.py::test_invalid_assignee_rejected PASSED
-======================== 10 passed ========================</pre>
-
-<h3>6.1 Live Application Screenshots (Running in Docker)</h3>
-<p>All screenshots below were captured from the live containerized application at <span class="inline-code">http://localhost:8000</span>:</p>
 
 <div class="diagram">
-  <img src="screenshots/01-team-members.png" style="border: 1px solid #cbd5e1; border-radius: 6px;">
-  <div class="small">Figure 3 — Team Members Directory (<span class="inline-code">/members</span>) showing member creation ("Maria Santos").</div>
+  <img src="screenshots/01-team-members.png">
+  <div class="caption">Figure 3 — Team Members Directory (/members) showing member creation ("Alex Rivera") scoped to the active team.</div>
 </div>
 
 <div class="diagram">
-  <img src="screenshots/02-dashboard-board.png" style="border: 1px solid #cbd5e1; border-radius: 6px;">
-  <div class="small">Figure 4 — Dashboard &amp; Kanban Board (<span class="inline-code">/</span>) showing live statistics and task "Prepare Docker Demo" assigned to Maria Santos.</div>
+  <img src="screenshots/02-dashboard-board.png">
+  <div class="caption">Figure 4 — Dashboard &amp; Kanban Board (/) with Active Team selector, 3 summary cards (Total tasks, Due Soon, Overdue), and task "Verify Docker Compose".</div>
 </div>
 
 <div class="diagram">
-  <img src="screenshots/03-kanban-status-updated.png" style="border: 1px solid #cbd5e1; border-radius: 6px;">
-  <div class="small">Figure 5 — Updated Kanban Board after moving "Prepare Docker Demo" to In Progress, updating both the column and dashboard stats.</div>
+  <img src="screenshots/03-kanban-status-updated.png">
+  <div class="caption">Figure 5 — Updated Kanban Board after moving "Verify Docker Compose" to In progress.</div>
 </div>
 
 <div class="diagram">
-  <img src="screenshots/04-list-view.png" style="border: 1px solid #cbd5e1; border-radius: 6px;">
-  <div class="small">Figure 6 — List View (<span class="inline-code">/?view=list</span>) displaying the sortable task table with assignee, priority, and status.</div>
+  <img src="screenshots/04-list-view.png">
+  <div class="caption">Figure 6 — Grouped List View (/?view=list) displaying tasks grouped by status with inline creation per status group.</div>
 </div>
 
-<h2>7. Advantages and Limitations of Using Docker for This Project</h2>
+<h2>7. Advantages and Limitations of Using Docker</h2>
 <p><strong>Advantages:</strong></p>
 <ul>
-  <li>Consistent environment: the app and its exact Python/OS dependencies run the same way on any machine with Docker installed, avoiding "works on my machine" issues across group members' laptops.</li>
-  <li>Easy multi-service setup: Docker Compose starts the web app and PostgreSQL together with one command, with networking configured automatically.</li>
-  <li>Isolation: the database and its data live in their own container/volume, independent of whatever else is installed on the host.</li>
-  <li>Portability: the same image can be deployed to any Docker-compatible host or cloud provider with no code changes.</li>
+  <li><strong>Consistency:</strong> Eliminates environment differences across group members' machines by packaging Python 3.12, dependencies, <span class="inline-code">backend/</span>, and <span class="inline-code">frontend/</span> into one image.</li>
+  <li><strong>Multi-Service Orchestration:</strong> Docker Compose starts both the Flask/Gunicorn web service and PostgreSQL 16 with healthchecks and automatic internal DNS networking.</li>
+  <li><strong>Isolation &amp; Persistence:</strong> Database storage is isolated in the <span class="inline-code">db_data</span> volume, surviving container restarts.</li>
 </ul>
 <p><strong>Limitations:</strong></p>
 <ul>
-  <li>Adds a learning curve and extra tooling (Docker Desktop/Engine) that must be installed and running.</li>
-  <li>Local image builds depend on being able to pull base images from a registry (Docker Hub), which can be a problem on restricted networks.</li>
-  <li>Containers are not a substitute for proper production concerns such as backups, monitoring, and secrets management at scale.</li>
+  <li>Requires Docker Desktop or Docker Engine installed and running on the host machine.</li>
+  <li>Initial image builds require network access to pull base images from Docker Hub.</li>
+  <li>Production deployments still require external backups, TLS termination, and secret rotation.</li>
 </ul>
-
-<p class="small" style="margin-top:30px;">Prepared for IT 120 — Integrative Programming and Technologies 2, Caraga State University.</p>
 
 </body>
 </html>
