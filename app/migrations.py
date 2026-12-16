@@ -27,12 +27,14 @@ def upgrade_existing_tasks():
 def ensure_default_team():
     from app.models import Team, Task, User
     team = Team.query.order_by(Team.id).first()
-    if team is None:
+    initial_setup = team is None
+    if initial_setup:
         team = Team(name="General Project")
         db.session.add(team)
         db.session.flush()
-    for user in User.query.all():
-        if not user.teams:
-            team.members.append(user)
+    if initial_setup:
+        for user in User.query.all():
+            if not user.teams:
+                team.members.append(user)
     Task.query.filter(Task.team_id.is_(None)).update({"team_id": team.id})
     db.session.commit()

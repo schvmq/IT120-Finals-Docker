@@ -108,3 +108,37 @@ def test_member_deletion_unassigns_task_without_deleting_it(client):
 def test_invalid_assignee_rejected(client):
     response = client.post("/tasks/new", data={"title": "Invalid", "assignee_id": "999"}, headers={"Accept": "application/json"})
     assert response.status_code == 400
+
+
+def test_projects_have_separate_tasks_and_status_changes(client):
+    created = client.post("/tasks/new", data={"title": "Original project task"}, headers={"Accept": "application/json"})
+    assert created.status_code == 201
+    original_id = created.json["id"]
+    client.post("/teams/new", data={"name": "Second Project"})
+    assert b"Original project task" not in client.get("/").data
+    new_task = client.post("/tasks/new", data={"title": "Second team task"},
+                           headers={"Accept": "application/json"})
+    assert new_task.status_code == 201
+    assert client.post(f"/api/tasks/{original_id}/status", json={"status": "done"}).status_code == 404
+    client.post("/teams/1/switch")
+    assert b"Original project task" in client.get("/").data
+    assert b"Second team task" not in client.get("/").data
+
+
+def test_project_member_assignments_are_scoped(client):
+    client.post("/members", data={"name": "Alex", "email": "alex@example.com"})
+    client.post("/teams/new", data={"name": "Another Project"})
+    assert b"Alex" not in client.get("/members").data
+    bad = client.post("/tasks/new", data={"title": "Not allowed", "assignee_id": "1"})
+    assert bad.status_code == 400
+    client.post("/members", data={"name": "Alex", "email": "alex@example.com"})
+    allowed = client.post("/tasks/new", data={"title": "Allowed", "assignee_id": "1"},
+                          headers={"Accept": "application/json"})
+    assert allowed.status_code == 201
+
+
+def test_database_health_and_project_switch(client):
+    response = client.get("/healthz")
+    assert response.status_code == 200
+    assert response.json["database"] == "connected"
+    assert client.post("/teams/999999/switch").status_code == 404

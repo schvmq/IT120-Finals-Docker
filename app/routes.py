@@ -153,7 +153,7 @@ def delete_task(task_id):
 def healthz():
     try:
         task_repo.get_all(current_team().id)
-        return {"status": "ok", "database": "connected"}, 200
+        return {"status": "ok", "database": "connected", "active_project_id": current_team().id}, 200
     except Exception:
         return {"status": "error"}, 500
 

@@ -177,3 +177,22 @@ docker compose logs web
 ```
 
 Then open `http://localhost:8000`. Add a member and a task, drag the task to In Progress, refresh the browser, and check that the status and assignment persist.
+
+
+## Project workspaces
+
+Select a project using the sidebar project switcher. Create new projects from the Team members page. Task lists, board columns, metrics, and assignment choices are separated by project. The same person can belong to multiple projects after being added to each membership list.
+
+On an existing database, the default **General Project** receives existing tasks and members. Migration is additive and retains the PostgreSQL Docker volume. The project switcher uses a signed Flask session, not user authentication: all project boards are accessible to anyone who can access this local demo.
+
+## Check PostgreSQL persistence
+
+Run these commands from the project root:
+
+```powershell
+docker compose ps
+docker compose exec web python -c "from run import app; from app import db; from sqlalchemy import text; ctx=app.app_context(); ctx.push(); print('DB result:', db.session.execute(text('SELECT 1')).scalar()); ctx.pop()"
+docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT id, name FROM teams;"'
+```
+
+Then create a project and task in the browser, restart with `docker compose down` followed by `docker compose up -d`, and confirm both remain visible. Do **not** add `-v` to `docker compose down` unless intentionally deleting all persisted database records.
