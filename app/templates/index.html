@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Tasks{% endblock %}
+{% block content %}
+
+<div class="toolbar">
+  <a class="btn btn-primary" href="{{ url_for('main.new_task') }}">+ New Task</a>
+  <div class="filters">
+    <a class="chip {{ 'active' if not active_status else '' }}" href="{{ url_for('main.index') }}">All</a>
+    {% for s in statuses %}
+      <a class="chip {{ 'active' if active_status == s else '' }}" href="{{ url_for('main.index', status=s) }}">{{ s.replace('_',' ') }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+{% if tasks %}
+<table class="task-table">
+  <thead>
+    <tr>
+      <th>Title</th>
+      <th>Assigned To</th>
+      <th>Status</th>
+      <th>Created</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for task in tasks %}
+    <tr>
+      <td>
+        <strong>{{ task.title }}</strong>
+        {% if task.description %}<div class="desc">{{ task.description }}</div>{% endif %}
+      </td>
+      <td>{{ task.assigned_to or "&mdash;" }}</td>
+      <td><span class="status status-{{ task.status }}">{{ task.status.replace('_',' ') }}</span></td>
+      <td>{{ task.created_at.strftime('%Y-%m-%d %H:%M') if task.created_at else '' }}</td>
+      <td class="actions">
+        <a href="{{ url_for('main.edit_task', task_id=task.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('main.delete_task', task_id=task.id) }}" onsubmit="return confirm('Delete this task?');">
+          <button type="submit" class="link-btn">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No tasks yet. Create the first one.</p>
+{% endif %}
+
+{% endblock %}

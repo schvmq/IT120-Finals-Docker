@@ -1,0 +1,284 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @page { margin: 2.2cm 2cm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1e293b; font-size: 13px; line-height: 1.55; }
+  h1 { font-size: 22px; color: #0f172a; margin-bottom: 0; }
+  h2 { font-size: 17px; color: #1e3a8a; border-bottom: 2px solid #2563eb; padding-bottom: 4px; margin-top: 30px; }
+  h3 { font-size: 14px; color: #334155; margin-top: 18px; }
+  .subtitle { color: #64748b; font-size: 13px; margin-top: 4px; }
+  .cover { text-align: center; margin-top: 10px; margin-bottom: 30px; }
+  .meta-table { width: 100%; border-collapse: collapse; margin: 14px 0 28px; }
+  .meta-table td { border: 1px solid #cbd5e1; padding: 6px 10px; font-size: 12px; }
+  .meta-table td.label { background: #f1f5f9; font-weight: bold; width: 180px; }
+  table.data { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 12px; }
+  table.data th, table.data td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+  table.data th { background: #eff6ff; color: #1e3a8a; }
+  code, pre { font-family: "Consolas", "Courier New", monospace; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 6px; font-size: 11px; overflow-x: auto; line-height: 1.5; }
+  .inline-code { background: #eef2ff; color: #3730a3; padding: 1px 5px; border-radius: 4px; }
+  .diagram { text-align: center; margin: 18px 0; }
+  .diagram img { width: 100%; max-width: 620px; }
+  .note { background: #fffbeb; border-left: 4px solid #d97706; padding: 8px 12px; font-size: 12px; margin: 12px 0; }
+  ul, ol { margin-top: 4px; }
+  li { margin-bottom: 4px; }
+  .page-break { page-break-before: always; }
+  .small { font-size: 11px; color: #64748b; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>Task Management System</h1>
+  <div class="subtitle">Dockerized Application — Containerization and Deployment of a Web-Based System Using Docker</div>
+  <div class="subtitle">IT 120 — Integrative Programming and Technologies 2 &nbsp;|&nbsp; 1st Semester, 2026–2027</div>
+  <div class="subtitle">College of Computing and Information Sciences, Caraga State University</div>
+</div>
+
+<table class="meta-table">
+  <tr><td class="label">Project Title</td><td>Task Management System (Dockerized)</td></tr>
+  <tr><td class="label">Project Option</td><td>Option 2 — Develop a New System</td></tr>
+  <tr><td class="label">Technology Stack</td><td>Flask (Python), PostgreSQL, SQLAlchemy, Gunicorn, Docker, Docker Compose</td></tr>
+  <tr><td class="label">Software Design Pattern</td><td>Repository Pattern</td></tr>
+  <tr><td class="label">Repository</td><td>it-120-docker-activity (GitHub)</td></tr>
+</table>
+
+<h2>1. System Overview</h2>
+<p>
+The Task Management System is a web-based application that allows a user to create, view,
+update, and delete tasks, assign tasks to a person, and track each task's status
+(<span class="inline-code">pending</span>, <span class="inline-code">in_progress</span>,
+<span class="inline-code">done</span>) through its lifecycle. The system was built specifically
+for this project (Option 2) so that the containerization work could be demonstrated end-to-end,
+from a clean application to a fully Dockerized, multi-container deployment.
+</p>
+<p><strong>Core features:</strong></p>
+<ul>
+  <li>Create a task with a title, description, and assignee</li>
+  <li>View all tasks, or filter the list by status</li>
+  <li>Edit a task's details and update its status</li>
+  <li>Delete a task</li>
+  <li>A <span class="inline-code">/healthz</span> endpoint that verifies the application can reach the database — useful when demonstrating container health</li>
+</ul>
+
+<h2>2. Technologies Used</h2>
+<table class="data">
+  <tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr>
+  <tr><td>Backend / Web Framework</td><td>Flask 3 (Python 3.12)</td><td>Routing, request handling, server-rendered HTML views</td></tr>
+  <tr><td>ORM</td><td>SQLAlchemy (Flask-SQLAlchemy)</td><td>Maps the <span class="inline-code">Task</span> model to the database table</td></tr>
+  <tr><td>Database</td><td>PostgreSQL 16 (Alpine image)</td><td>Persistent storage for task records</td></tr>
+  <tr><td>WSGI Server</td><td>Gunicorn</td><td>Runs the Flask app inside the container in a production-style manner</td></tr>
+  <tr><td>Containerization</td><td>Docker</td><td>Packages the application and its runtime environment into a portable image</td></tr>
+  <tr><td>Orchestration</td><td>Docker Compose</td><td>Defines and runs the two-service (web + db) multi-container application</td></tr>
+</table>
+
+<h2>3. Docker Architecture</h2>
+<p>
+The application is split into two containers, defined and orchestrated together with
+<span class="inline-code">docker-compose.yml</span>:
+</p>
+<table class="data">
+  <tr><th>Service</th><th>Image</th><th>Role</th></tr>
+  <tr><td><span class="inline-code">web</span></td><td>Built from local <span class="inline-code">Dockerfile</span> (python:3.12-slim base)</td><td>Runs the Flask application via Gunicorn, listens on port 8000</td></tr>
+  <tr><td><span class="inline-code">db</span></td><td>postgres:16-alpine</td><td>Stores task data; data persisted via the named volume <span class="inline-code">db_data</span></td></tr>
+</table>
+
+<p>Request flow:</p>
+<p class="small"><strong>Web Browser → (mapped port) → web container (Flask/Gunicorn) → (Compose network) → db container (PostgreSQL)</strong></p>
+
+<ul>
+  <li><strong>Port Mapping:</strong> host port <span class="inline-code">${WEB_PORT:-8000}</span> is mapped to container port <span class="inline-code">8000</span>, so the app is reachable at <span class="inline-code">http://localhost:8000</span>.</li>
+  <li><strong>Environment Variables:</strong> database credentials, the Flask secret key, and the host port are all supplied via environment variables (<span class="inline-code">.env</span>, git-ignored) — no secrets are hard-coded in the source or committed to the repository.</li>
+  <li><strong>Volumes:</strong> the <span class="inline-code">db_data</span> named volume persists PostgreSQL's data directory, so task data survives container restarts and <span class="inline-code">docker compose down</span> (without <span class="inline-code">-v</span>).</li>
+  <li><strong>Networking:</strong> Docker Compose creates a default network shared by both services; the <span class="inline-code">web</span> service reaches the database using the service name <span class="inline-code">db</span> as its hostname.</li>
+  <li><strong>Health Check:</strong> the <span class="inline-code">db</span> service defines a <span class="inline-code">pg_isready</span> healthcheck, and <span class="inline-code">web</span> uses <span class="inline-code">depends_on: condition: service_healthy</span> so the application only starts once the database is actually ready to accept connections.</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2>4. Software Design Pattern Implementation</h2>
+
+<h3>4.1 Selected Design Pattern</h3>
+<p><strong>Repository Pattern.</strong></p>
+
+<h3>4.2 Purpose</h3>
+<p>
+The Repository Pattern introduces a dedicated layer that is solely responsible for data-access
+operations (creating, reading, updating, and deleting records). It sits between the application's
+business logic and the underlying persistence mechanism (in this case, PostgreSQL via SQLAlchemy),
+exposing a simple, intention-revealing interface (e.g. <span class="inline-code">get_all()</span>,
+<span class="inline-code">create(...)</span>) instead of raw queries.
+</p>
+
+<h3>4.3 Reason for Selection</h3>
+<p>
+This project's core functionality is almost entirely database operations — creating tasks, listing
+and filtering them, updating their status, and deleting them. The project brief specifically lists
+"Managing database operations in inventory or student information systems" as a typical application
+of the Repository Pattern, which matches this Task Management System directly. Centralizing data
+access also keeps <span class="inline-code">routes.py</span> focused purely on HTTP concerns
+(reading form input, choosing a template, redirecting) rather than being mixed with SQLAlchemy
+session management.
+</p>
+
+<h3>4.4 Implementation</h3>
+<p>
+A single class, <span class="inline-code">TaskRepository</span>
+(<span class="inline-code">app/repositories/task_repository.py</span>), is the only part of the
+codebase that imports and queries the <span class="inline-code">Task</span> SQLAlchemy model
+directly. Every route in <span class="inline-code">app/routes.py</span> that needs task data
+calls a method on a shared <span class="inline-code">TaskRepository</span> instance instead of
+writing its own query. This keeps a single, consistent place to change how tasks are persisted
+or queried, and makes it straightforward to substitute a fake/in-memory repository for testing
+without needing a real database connection.
+</p>
+
+<div class="diagram">
+  <img src="repository-pattern-diagram.svg">
+  <div class="small">Figure 1 — Repository Pattern: Routes depend on the TaskRepository abstraction, which is the only component that talks to the Task model and the PostgreSQL database.</div>
+</div>
+
+<h3>4.5 Code Implementation</h3>
+<p><strong>Repository (data-access layer):</strong></p>
+<pre>class TaskRepository:
+    """Encapsulates all CRUD operations for the Task entity."""
+
+    def get_all(self):
+        return Task.query.order_by(Task.created_at.desc()).all()
+
+    def create(self, title, description, assigned_to, status="pending"):
+        task = Task(title=title, description=description,
+                    assigned_to=assigned_to, status=status)
+        db.session.add(task)
+        db.session.commit()
+        return task
+
+    def update(self, task_id, **fields):
+        task = self.get_by_id(task_id)
+        if task is None:
+            return None
+        for key, value in fields.items():
+            if hasattr(task, key):
+                setattr(task, key, value)
+        db.session.commit()
+        return task
+
+    def delete(self, task_id):
+        task = self.get_by_id(task_id)
+        if task is None:
+            return False
+        db.session.delete(task)
+        db.session.commit()
+        return True</pre>
+
+<p><strong>Business logic (consumer of the repository — <span class="inline-code">routes.py</span>):</strong></p>
+<pre>task_repo = TaskRepository()
+
+@main_bp.route("/tasks/new", methods=["GET", "POST"])
+def new_task():
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        ...
+        task_repo.create(title=title, description=description,
+                          assigned_to=assigned_to)
+        return redirect(url_for("main.index"))
+    ...</pre>
+
+<p class="small">
+Note how <span class="inline-code">new_task()</span> never imports SQLAlchemy or the
+<span class="inline-code">Task</span> model — it only knows about
+<span class="inline-code">task_repo.create(...)</span>.
+</p>
+
+<h3>4.6 Architecture / Diagram</h3>
+<p>See Figure 1 above (Section 4.4), which illustrates the Browser → Routes → TaskRepository →
+Task Model → PostgreSQL flow and shows that only <span class="inline-code">TaskRepository</span>
+touches the database directly.</p>
+
+<h3>4.7 Benefits and Limitations</h3>
+<p><strong>Benefits:</strong></p>
+<ul>
+  <li><strong>Separation of concerns:</strong> HTTP/business logic in routes is cleanly separated from persistence logic.</li>
+  <li><strong>Maintainability:</strong> a change to how tasks are queried or stored only requires editing <span class="inline-code">TaskRepository</span>.</li>
+  <li><strong>Testability:</strong> the repository can be mocked or replaced with an in-memory fake for unit testing routes without a real database.</li>
+  <li><strong>Readability:</strong> route handlers read as business steps (<span class="inline-code">task_repo.create(...)</span>) rather than raw ORM/SQL calls.</li>
+</ul>
+<p><strong>Limitations:</strong></p>
+<ul>
+  <li>For a system this small, the pattern adds a layer of indirection that a trivial CRUD app technically doesn't require.</li>
+  <li>The repository here is tied to SQLAlchemy models rather than being fully storage-agnostic (e.g. it would need an interface/abstract base class to formally support swapping to a completely different persistence technology).</li>
+  <li>Does not by itself handle cross-entity transactions — those would need an additional service/unit-of-work layer as the system grows.</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2>5. Docker Implementation Details</h2>
+
+<h3>5.1 Dockerfile</h3>
+<pre>FROM python:3.12-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+EXPOSE 8000
+
+CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "run:app"]</pre>
+
+<h3>5.2 docker-compose.yml (summary)</h3>
+<ul>
+  <li><span class="inline-code">web</span> service — builds from the local Dockerfile, maps <span class="inline-code">8000:8000</span>, depends on <span class="inline-code">db</span> being healthy, reads DB credentials from environment variables.</li>
+  <li><span class="inline-code">db</span> service — <span class="inline-code">postgres:16-alpine</span>, persists data to the <span class="inline-code">db_data</span> named volume, has a <span class="inline-code">pg_isready</span> healthcheck.</li>
+</ul>
+
+<h3>5.3 Container Lifecycle Commands Demonstrated</h3>
+<table class="data">
+  <tr><th>Operation</th><th>Command</th></tr>
+  <tr><td>Build &amp; start</td><td><span class="inline-code">docker compose up --build -d</span></td></tr>
+  <tr><td>List running containers</td><td><span class="inline-code">docker ps</span></td></tr>
+  <tr><td>View logs</td><td><span class="inline-code">docker logs task-mgmt-web</span></td></tr>
+  <tr><td>Inspect</td><td><span class="inline-code">docker inspect task-mgmt-web</span></td></tr>
+  <tr><td>Stop</td><td><span class="inline-code">docker stop task-mgmt-web</span></td></tr>
+  <tr><td>Start</td><td><span class="inline-code">docker start task-mgmt-web</span></td></tr>
+  <tr><td>Remove</td><td><span class="inline-code">docker rm task-mgmt-web</span></td></tr>
+  <tr><td>Tear down</td><td><span class="inline-code">docker compose down</span></td></tr>
+</table>
+
+<h2>6. Testing Results</h2>
+<div class="note">
+  Application logic (routes, templates, and the Repository Pattern CRUD flow) was verified with
+  an automated smoke test against the Flask app (task creation, listing, and the
+  <span class="inline-code">/healthz</span> check all passed). <strong>Fill in this section with
+  your own screenshots</strong> after running <span class="inline-code">docker compose up --build -d</span>
+  on your machine: image build output, <span class="inline-code">docker ps</span> showing both
+  containers running, the app loading in a browser at <span class="inline-code">localhost:8000</span>,
+  creating/editing/deleting a task, and <span class="inline-code">docker compose logs</span>.
+</div>
+
+<h2>7. Advantages and Limitations of Using Docker for This Project</h2>
+<p><strong>Advantages:</strong></p>
+<ul>
+  <li>Consistent environment: the app and its exact Python/OS dependencies run the same way on any machine with Docker installed, avoiding "works on my machine" issues across group members' laptops.</li>
+  <li>Easy multi-service setup: Docker Compose starts the web app and PostgreSQL together with one command, with networking configured automatically.</li>
+  <li>Isolation: the database and its data live in their own container/volume, independent of whatever else is installed on the host.</li>
+  <li>Portability: the same image can be deployed to any Docker-compatible host or cloud provider with no code changes.</li>
+</ul>
+<p><strong>Limitations:</strong></p>
+<ul>
+  <li>Adds a learning curve and extra tooling (Docker Desktop/Engine) that must be installed and running.</li>
+  <li>Local image builds depend on being able to pull base images from a registry (Docker Hub), which can be a problem on restricted networks.</li>
+  <li>Containers are not a substitute for proper production concerns such as backups, monitoring, and secrets management at scale.</li>
+</ul>
+
+<p class="small" style="margin-top:30px;">Prepared for IT 120 — Integrative Programming and Technologies 2, Caraga State University.</p>
+
+</body>
+</html>
