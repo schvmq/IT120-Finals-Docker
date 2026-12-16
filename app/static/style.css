@@ -53,3 +53,28 @@
 .project-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .project-tab{border:1px solid #e3e8f1;color:#697b95;background:#f8faff;padding:9px 13px;border-radius:8px;font-size:12px;cursor:pointer}
 .project-tab.selected{background:#e9edff;color:#4565d0;border-color:#cfdbff;font-weight:750}
+
+/* Consistent two-font design system: heading = Trebuchet MS; body = Segoe UI. */
+:root{--font-heading:"Trebuchet MS",Arial,sans-serif;--font-body:"Segoe UI",Arial,sans-serif;--type-xs:11px;--type-sm:12px;--type-base:14px}
+body,button,input,textarea,select,option,.nav-link,.brand small{font-family:var(--font-body)!important}
+h1,h2,h3,h4,h5,h6,.brand,.section-heading h2,.stat-card strong{font-family:var(--font-heading)!important;letter-spacing:-.025em}
+body{font-size:var(--type-base);line-height:1.5}
+h1{font-weight:700}.page-heading h1{font-size:28px}.section-heading h2{font-size:19px}
+.btn,select,input,textarea{font-size:13px}
+.nav-label,.eyebrow{font-size:var(--type-xs);letter-spacing:1px}
+.task-card h4{font-size:14px;line-height:1.45}
+.task-description,.page-subtitle{font-size:13px}
+.team-first-field{padding:10px 0 12px;border-bottom:1px solid var(--border);margin-bottom:9px}
+.team-first-field label{display:block;color:#4d5f7a;font-size:12px;font-weight:700;margin-bottom:7px}
+.team-first-field select{width:100%;border:1px solid #cbd7f5;border-radius:8px;background:#f8faff;padding:11px 10px;color:#253a62;font-weight:650}
+.team-assignee-hint{color:#8594a9;font-size:11px;margin:10px 0 0;line-height:1.5}
+.quick-create-form{padding:15px;border-radius:11px}
+.quick-fields{gap:12px}
+.quick-fields label{font-size:12px;color:#596b85}
+.quick-fields input,.quick-fields select{min-height:40px;font-size:13px}
+.quick-create-form>input{margin:4px 0;font-size:14px}
+.quick-create-form>textarea{min-height:58px;line-height:1.5}
+.quick-create-actions{border-top:1px solid #edf0f7;padding-top:12px}
+.team-tab{border:1px solid #e3e8f1;color:#697b95;background:#f8faff;padding:9px 13px;border-radius:8px;font-size:12px;cursor:pointer}
+.team-tab.selected{background:#e9edff;color:#4565d0;border-color:#cfdbff;font-weight:750}
+.team-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}

@@ -5,21 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}TaskFlow{% endblock %} · TaskFlow</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='team-assignment.js') }}"></script>
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar">
-      <a class="brand" href="{{ url_for('main.index') }}"><span class="brand-icon">✓</span><span>taskflow<small>TEAM WORKSPACE</small></span></a>
-      <div class="nav-label">PROJECTS</div>
+      <a class="brand" href="{{ url_for('main.index') }}"><span class="brand-icon">✓</span><span>taskflow<small>TEAM TASKS</small></span></a>
+      <div class="nav-label">TEAMS</div>
       <div class="project-picker">
-        <label for="project-switch">Active project</label>
-        <select id="project-switch" aria-label="Switch project" onchange="document.getElementById('switch-project-'+this.value).submit()">
+        <label for="team-switch">Active team</label>
+        <select id="project-switch" aria-label="Switch team" onchange="document.getElementById('switch-team-'+this.value).submit()">
           {% for project in all_teams %}<option value="{{ project.id }}" {{ 'selected' if project.id == active_team.id else '' }}>{{ project.name }}</option>{% endfor %}
         </select>
         {% for project in all_teams %}<form id="switch-project-{{ project.id }}" method="post" action="{{ url_for('main.switch_team', team_id=project.id) }}"></form>{% endfor %}
       </div>
-      <a class="new-project-link" href="{{ url_for('main.members') }}#new-project">＋ New project</a>
-      <div class="nav-label">PROJECT MENU</div>
+      <a class="new-project-link" href="{{ url_for('main.members') }}#new-project">＋ New team</a>
+      <div class="nav-label">TEAM MENU</div>
       <nav aria-label="Main navigation">
         <a class="nav-link {{ 'current' if request.endpoint == 'main.index' else '' }}" href="{{ url_for('main.index') }}"><span class="nav-ico">▦</span> Overview</a>
         <a class="nav-link {{ 'current' if request.endpoint in ['main.new_task','main.edit_task'] else '' }}" href="{{ url_for('main.index', view='list') }}"><span class="nav-ico">☷</span> All Tasks</a>
@@ -30,7 +31,7 @@
       <div class="sidebar-bottom">
         <div class="course-badge">IT 120 · FINAL PROJECT</div>
         <div class="sidebar-note">Dockerized Task Management System<br>Flask + PostgreSQL</div>
-        <div class="online"><span></span> Workspace ready</div>
+        <div class="online"><span></span> Teams ready</div>
       </div>
     </aside>
     <div class="main-area">

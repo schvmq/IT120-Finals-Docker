@@ -142,3 +142,48 @@ def test_database_health_and_project_switch(client):
     assert response.status_code == 200
     assert response.json["database"] == "connected"
     assert client.post("/teams/999999/switch").status_code == 404
+
+
+def test_create_task_in_another_team_with_valid_member(client):
+    client.post("/members", data={"name": "Alice", "email": "alice@example.com"})
+    client.post("/teams/new", data={"name": "Design Team"})
+    client.post("/members", data={"name": "Bob", "email": "bob@example.com"})
+    client.post("/teams/1/switch")
+    result = client.post("/tasks/new", data={"title": "Design mockups", "team_id": "2", "assignee_id": "2"},
+                         headers={"Accept": "application/json"})
+    assert result.status_code == 201
+    assert result.json["team_id"] == 2
+    assert b"Design mockups" in client.get("/").data
+    assert b"Bob" in client.get("/").data
+    client.post("/teams/1/switch")
+    assert b"Design mockups" not in client.get("/").data
+
+
+def test_cross_team_assignee_rejected(client):
+    client.post("/members", data={"name": "Alice", "email": "alice@example.com"})
+    client.post("/teams/new", data={"name": "Engineering"})
+    response = client.post("/tasks/new", data={"title": "Invalid assignment", "team_id": "2", "assignee_id": "1"},
+                           headers={"Accept": "application/json"})
+    assert response.status_code == 400
+    assert b"Invalid assignment" not in client.get("/").data
+
+
+def test_member_api_only_returns_selected_team(client):
+    client.post("/members", data={"name": "Alice", "email": "alice@example.com"})
+    client.post("/teams/new", data={"name": "Support Team"})
+    client.post("/members", data={"name": "Bob", "email": "bob@example.com"})
+    one = client.get("/api/teams/1/members")
+    two = client.get("/api/teams/2/members")
+    assert [m["name"] for m in one.json["members"]] == ["Alice"]
+    assert [m["name"] for m in two.json["members"]] == ["Bob"]
+    assert client.get("/api/teams/9999/members").status_code == 404
+
+
+def test_edit_cannot_transfer_task_to_another_team(client):
+    created = client.post("/tasks/new", data={"title": "Locked to team"}, headers={"Accept": "application/json"})
+    task_id = created.json["id"]
+    client.post("/teams/new", data={"name": "Another"})
+    client.post("/teams/1/switch")
+    response = client.post(f"/tasks/{task_id}/edit", data={"title": "Transfer attempt", "team_id": "2"})
+    assert response.status_code == 400
+    assert b"Locked to team" in client.get("/").data

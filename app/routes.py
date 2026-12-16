@@ -42,6 +42,17 @@ def scoped_task(task_id):
 
 
 def parse_form(task=None):
+    # Creation may target any team; edits remain in the current task's team.
+    raw_team = request.form.get("team_id", "").strip()
+    try:
+        target_team_id = int(raw_team) if raw_team else (task.team_id if task else current_team().id)
+    except ValueError:
+        return None, "Select a valid team."
+    target_team = team_repo.get(target_team_id)
+    if target_team is None:
+        return None, "Selected team was not found."
+    if task and target_team_id != task.team_id:
+        return None, "Change the task in its existing team."
     title = request.form.get("title", "").strip()
     if not title or len(title) > 150:
         return None, "Please enter a title of up to 150 characters."
@@ -64,9 +75,10 @@ def parse_form(task=None):
             assignee_id = int(assignee_raw)
         except ValueError:
             return None, "Please select a valid team member."
-        if not any(u.id == assignee_id for u in team_repo.members(current_team().id)):
-            return None, "Selected team member does not exist."
+        if not any(u.id == assignee_id for u in team_repo.members(target_team_id)):
+            return None, "Assignee must belong to the selected team."
     return {
+        "target_team_id": target_team_id,
         "assignee_id": assignee_id,
         "title": title,
         "description": request.form.get("description", "").strip(),
@@ -103,9 +115,11 @@ def new_task():
             flash(error, "error")
             return render_template("task_form.html", task=None, statuses=STATUSES,
                                    priorities=PRIORITIES, form=request.form, members=team_repo.members(current_team().id)), 400
-        task = task_repo.create(**fields, team_id=current_team().id)
+        target_team_id = fields.pop("target_team_id")
+        task = task_repo.create(**fields, team_id=target_team_id)
+        session["team_id"] = target_team_id
         if request.accept_mimetypes.best == "application/json":
-            return jsonify({"ok": True, "id": task.id}), 201
+            return jsonify({"ok": True, "id": task.id, "team_id": target_team_id}), 201
         flash("Task successfully created.", "success")
         return redirect(url_for("main.index"))
     return render_template("task_form.html", task=None, statuses=STATUSES,
@@ -121,6 +135,7 @@ def edit_task(task_id):
             flash(error, "error")
             return render_template("task_form.html", task=task, statuses=STATUSES,
                                    priorities=PRIORITIES, form=request.form, members=team_repo.members(current_team().id)), 400
+        fields.pop("target_team_id")
         task_repo.update(task_id, team_id=current_team().id, **fields)
         flash("Task successfully updated.", "success")
         return redirect(url_for("main.index"))
@@ -219,3 +234,15 @@ def switch_team(team_id):
         abort(404)
     session["team_id"] = team_id
     return redirect(url_for("main.index"))
+
+
+@main_bp.route("/api/teams/<int:team_id>/members", methods=["GET"])
+def team_member_options(team_id):
+    """Return only members belonging to the requested team."""
+    if team_repo.get(team_id) is None:
+        return jsonify({"error": "Team not found"}), 404
+    return jsonify({
+        "team_id": team_id,
+        "members": [{"id": member.id, "name": member.name}
+                    for member in team_repo.members(team_id)],
+    })

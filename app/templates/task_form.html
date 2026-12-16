@@ -9,11 +9,18 @@
   <div class="form-intro"><h2>Task information</h2><p>Fields marked * are required.</p></div>
   <div class="field"><label for="title">Task title <span>*</span></label><input id="title" type="text" name="title" maxlength="150" required placeholder="e.g. Prepare final project presentation" value="{{ form.get('title', task.title if task else '') }}"></div>
   <div class="field"><label for="description">Description</label><textarea id="description" name="description" rows="5" placeholder="Describe the work to be done...">{{ form.get('description', task.description if task else '') }}</textarea></div>
-  <div class="field"><label for="assignee_id">Assigned to</label>
-  <select name="assignee_id" id="assignee_id"><option value="">Unassigned</option>
+  <div class="field">
+  <label for="team_id">1. Team <span>*</span></label>
+  <select id="team_id" name="team_id" data-team-picker required {% if task %}disabled{% endif %}>
+    {% for team in all_teams %}<option value="{{ team.id }}" {{ 'selected' if (form.get('team_id', task.team_id if task else active_team.id)|string) == (team.id|string) else '' }}>{{ team.name }}</option>{% endfor %}
+  </select>
+  {% if task %}<input type="hidden" name="team_id" value="{{ task.team_id }}">{% endif %}
+</div>
+<div class="field"><label for="assignee_id">2. Assign member</label>
+  <select name="assignee_id" id="assignee_id" data-assignee-picker><option value="">Unassigned</option>
   {% for member in members %}<option value="{{ member.id }}" {{ 'selected' if form.get('assignee_id', task.assignee_id if task else '')|string == member.id|string else '' }}>{{ member.name }}</option>{% endfor %}
   </select>
-  <p class="field-hint">Need to add someone? <a href="{{ url_for('main.members') }}">Manage team members</a></p>
+  <p class="field-hint">Only members of the selected team can be assigned. Need to add someone? <a href="{{ url_for('main.members') }}">Manage members</a></p>
 </div>
   <div class="form-row">
     <div class="field"><label for="status">Status</label><select id="status" name="status">{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if form.get('status', task.status if task else 'pending') == s else '' }}>{{ s.replace('_',' ').title() }}</option>{% endfor %}</select></div>
