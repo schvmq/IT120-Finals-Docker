@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Team members{% endblock %}
+{% block breadcrumb %}Team members{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><div class="eyebrow">YOUR WORKSPACE</div><h1>Team members</h1><p class="page-subtitle">Manage your team directory and assign tasks to real database records.</p></div>
+</section>
+<div class="members-grid">
+  <section class="members-panel">
+    <h2>Add a team member</h2>
+    <form method="post" action="{{ url_for('main.members') }}" class="member-form">
+      <label for="member-name">Full name <span>*</span></label><input id="member-name" name="name" type="text" maxlength="100" required placeholder="e.g. Alex Santos">
+      <label for="member-email">Email address (optional)</label><input id="member-email" name="email" type="email" maxlength="255" placeholder="alex@example.com">
+      <button type="submit" class="btn btn-primary">＋ Add member</button>
+    </form>
+  </section>
+  <section class="members-panel">
+    <div class="directory-heading"><h2>Team directory</h2><span>{{ members|length }} members</span></div>
+    {% for member in members %}
+      <div class="member-item"><span class="member-avatar">{{ member.name[:1]|upper }}</span>
+        <div class="member-info"><strong>{{ member.name }}</strong><small>{{ member.email or 'No email provided' }}</small></div>
+        <form method="post" action="{{ url_for('main.delete_member', member_id=member.id) }}" onsubmit="return confirm('Remove this member? Their assigned tasks will become unassigned.');"><button type="submit" class="remove-member" aria-label="Remove {{ member.name }}">Remove</button></form>
+      </div>
+    {% else %}<div class="directory-empty">No team members yet. Add one to begin assigning tasks.</div>{% endfor %}
+  </section>
+</div>
+{% endblock %}
