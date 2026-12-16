@@ -187,3 +187,25 @@ def test_edit_cannot_transfer_task_to_another_team(client):
     response = client.post(f"/tasks/{task_id}/edit", data={"title": "Transfer attempt", "team_id": "2"})
     assert response.status_code == 400
     assert b"Locked to team" in client.get("/").data
+
+
+def test_deadline_dashboard_counts(client):
+    from datetime import date, timedelta
+    from app.repositories.task_repository import TaskRepository
+    today = date.today()
+    repo = TaskRepository()
+    with client.application.app_context():
+        team_id = 1
+        repo.create("Today", due_date=today, team_id=team_id)
+        repo.create("Soon", due_date=today + timedelta(days=3), team_id=team_id)
+        repo.create("Later", due_date=today + timedelta(days=9), team_id=team_id)
+        repo.create("Overdue", due_date=today - timedelta(days=2), team_id=team_id)
+        repo.create("Finished today", due_date=today, status="done", team_id=team_id)
+        stats = repo.get_stats(team_id)
+        assert stats["total"] == 5
+        assert stats["due_today"] == 1
+        assert stats["due_soon"] == 1
+        assert stats["overdue"] == 1
+    page = client.get("/")
+    assert b"Due Today" in page.data
+    assert b"Due Soon" in page.data

@@ -1,6 +1,7 @@
 """Repository Pattern: all Task persistence and queries live in this class."""
 
 from typing import List, Optional
+from datetime import date, timedelta
 
 from sqlalchemy import or_
 
@@ -82,11 +83,14 @@ class TaskRepository:
 
     def get_stats(self, team_id=None):
         tasks = self.get_all(team_id)
-        today = __import__("datetime").date.today()
+        today = date.today()
+        soon_end = today + timedelta(days=7)
         return {
             "total": len(tasks),
             "pending": sum(t.status == "pending" for t in tasks),
             "in_progress": sum(t.status == "in_progress" for t in tasks),
             "done": sum(t.status == "done" for t in tasks),
             "overdue": sum(bool(t.due_date and t.due_date < today and t.status != "done") for t in tasks),
+            "due_today": sum(bool(t.due_date == today and t.status != "done") for t in tasks),
+            "due_soon": sum(bool(t.due_date and today < t.due_date <= soon_end and t.status != "done") for t in tasks),
         }
