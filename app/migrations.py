@@ -1,0 +1,20 @@
+"""Minimal additive schema upgrade for existing Docker installations.
+
+Flask-SQLAlchemy create_all() creates new tables but does not add columns to
+an existing table. This upgrade preserves pre-existing task records.
+"""
+from sqlalchemy import inspect, text
+
+from app import db
+
+
+def upgrade_existing_tasks():
+    inspector = inspect(db.engine)
+    if "tasks" not in inspector.get_table_names():
+        return
+    columns = {column["name"] for column in inspector.get_columns("tasks")}
+    with db.engine.begin() as connection:
+        if "priority" not in columns:
+            connection.execute(text("ALTER TABLE tasks ADD COLUMN priority VARCHAR(20) NOT NULL DEFAULT 'medium'"))
+        if "due_date" not in columns:
+            connection.execute(text("ALTER TABLE tasks ADD COLUMN due_date DATE"))

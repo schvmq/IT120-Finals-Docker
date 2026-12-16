@@ -9,7 +9,6 @@ db = SQLAlchemy()
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
-
     db.init_app(app)
 
     from app.routes import main_bp
@@ -17,5 +16,7 @@ def create_app():
 
     with app.app_context():
         db.create_all()
+        from app.migrations import upgrade_existing_tasks
+        upgrade_existing_tasks()
 
     return app

@@ -3,27 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Task Management System{% endblock %}</title>
+  <title>{% block title %}TaskFlow{% endblock %} · TaskFlow</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <header class="topbar">
-    <h1><a href="{{ url_for('main.index') }}">Task Management System</a></h1>
-    <span class="subtitle">IT 120 &mdash; Dockerized Application</span>
-  </header>
-
-  <main class="container">
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <ul class="flashes">
-          {% for category, message in messages %}
-            <li class="flash flash-{{ category }}">{{ message }}</li>
-          {% endfor %}
-        </ul>
-      {% endif %}
-    {% endwith %}
-
-    {% block content %}{% endblock %}
-  </main>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('main.index') }}"><span class="brand-icon">✓</span><span>taskflow<small>TEAM WORKSPACE</small></span></a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav aria-label="Main navigation">
+        <a class="nav-link {{ 'current' if request.endpoint == 'main.index' else '' }}" href="{{ url_for('main.index') }}"><span class="nav-ico">▦</span> Overview</a>
+        <a class="nav-link {{ 'current' if request.endpoint in ['main.new_task','main.edit_task'] else '' }}" href="{{ url_for('main.index', view='list') }}"><span class="nav-ico">☷</span> All Tasks</a>
+        <a class="nav-link" href="{{ url_for('main.index', status='in_progress') }}"><span class="nav-ico">◷</span> In Progress</a>
+        <a class="nav-link" href="{{ url_for('main.index', status='done') }}"><span class="nav-ico">✓</span> Completed</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="course-badge">IT 120 · FINAL PROJECT</div>
+        <div class="sidebar-note">Dockerized Task Management System<br>Flask + PostgreSQL</div>
+        <div class="online"><span></span> Workspace ready</div>
+      </div>
+    </aside>
+    <div class="main-area">
+      <header class="topbar">
+        <div class="breadcrumbs">Workspace <span>/</span> {% block breadcrumb %}Overview{% endblock %}</div>
+        <div class="top-right"><span class="docker-dot"></span> Docker-ready app <span class="avatar">TF</span></div>
+      </header>
+      <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flashes" role="status">
+              {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
 </body>
 </html>

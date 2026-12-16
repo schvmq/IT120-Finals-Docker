@@ -1,42 +1,73 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from datetime import date
+
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 from app.repositories.task_repository import TaskRepository
 
 main_bp = Blueprint("main", __name__)
-
-# Business logic depends on the repository ABSTRACTION, not on SQLAlchemy
-# directly. This is the Repository Pattern in action.
 task_repo = TaskRepository()
 
 STATUSES = ["pending", "in_progress", "done"]
+PRIORITIES = ["low", "medium", "high"]
+
+
+def parse_form(task=None):
+    title = request.form.get("title", "").strip()
+    if not title or len(title) > 150:
+        return None, "Please enter a title of up to 150 characters."
+    assignee = request.form.get("assigned_to", "").strip()
+    if len(assignee) > 100:
+        return None, "Assignee must be 100 characters or fewer."
+    status = request.form.get("status", "pending")
+    priority = request.form.get("priority", "medium")
+    if status not in STATUSES or priority not in PRIORITIES:
+        return None, "Invalid status or priority."
+    raw_date = request.form.get("due_date", "").strip()
+    try:
+        due_date = date.fromisoformat(raw_date) if raw_date else None
+    except ValueError:
+        return None, "Please enter a valid due date."
+    return {
+        "title": title,
+        "description": request.form.get("description", "").strip(),
+        "assigned_to": assignee,
+        "status": status,
+        "priority": priority,
+        "due_date": due_date,
+    }, None
 
 
 @main_bp.route("/")
 def index():
-    status_filter = request.args.get("status")
-    if status_filter in STATUSES:
-        tasks = task_repo.filter_by_status(status_filter)
-    else:
-        tasks = task_repo.get_all()
-    return render_template("index.html", tasks=tasks, statuses=STATUSES, active_status=status_filter)
+    query = request.args.get("q", "").strip()[:100]
+    status = request.args.get("status", "")
+    priority = request.args.get("priority", "")
+    sort = request.args.get("sort", "newest")
+    view = request.args.get("view", "board")
+    if view not in ("board", "list"):
+        view = "board"
+    tasks = task_repo.search(query=query, status=status, priority=priority, sort=sort)
+    stats = task_repo.get_stats()
+    return render_template(
+        "index.html", tasks=tasks, stats=stats, statuses=STATUSES,
+        priorities=PRIORITIES, active_status=status, active_priority=priority,
+        query=query, sort=sort, view=view, today=date.today(),
+    )
 
 
 @main_bp.route("/tasks/new", methods=["GET", "POST"])
 def new_task():
     if request.method == "POST":
-        title = request.form.get("title", "").strip()
-        description = request.form.get("description", "").strip()
-        assigned_to = request.form.get("assigned_to", "").strip()
-
-        if not title:
-            flash("Title is required.", "error")
-            return render_template("task_form.html", task=None, statuses=STATUSES)
-
-        task_repo.create(title=title, description=description, assigned_to=assigned_to)
-        flash("Task created.", "success")
+        fields, error = parse_form()
+        if error:
+            flash(error, "error")
+            return render_template("task_form.html", task=None, statuses=STATUSES,
+                                   priorities=PRIORITIES, form=request.form), 400
+        task_repo.create(**fields)
+        flash("Task successfully created.", "success")
         return redirect(url_for("main.index"))
-
-    return render_template("task_form.html", task=None, statuses=STATUSES)
+    return render_template("task_form.html", task=None, statuses=STATUSES,
+                           priorities=PRIORITIES, form={})
 
 
 @main_bp.route("/tasks/<int:task_id>/edit", methods=["GET", "POST"])
@@ -45,19 +76,29 @@ def edit_task(task_id):
     if task is None:
         flash("Task not found.", "error")
         return redirect(url_for("main.index"))
-
     if request.method == "POST":
-        task_repo.update(
-            task_id,
-            title=request.form.get("title", task.title).strip(),
-            description=request.form.get("description", task.description),
-            assigned_to=request.form.get("assigned_to", task.assigned_to),
-            status=request.form.get("status", task.status),
-        )
-        flash("Task updated.", "success")
+        fields, error = parse_form(task)
+        if error:
+            flash(error, "error")
+            return render_template("task_form.html", task=task, statuses=STATUSES,
+                                   priorities=PRIORITIES, form=request.form), 400
+        task_repo.update(task_id, **fields)
+        flash("Task successfully updated.", "success")
         return redirect(url_for("main.index"))
+    return render_template("task_form.html", task=task, statuses=STATUSES,
+                           priorities=PRIORITIES, form={})
 
-    return render_template("task_form.html", task=task, statuses=STATUSES)
+
+@main_bp.route("/tasks/<int:task_id>/status", methods=["POST"])
+def change_status(task_id):
+    status = request.form.get("status", "")
+    if status not in STATUSES:
+        flash("Invalid status.", "error")
+    elif task_repo.update(task_id, status=status) is None:
+        flash("Task not found.", "error")
+    else:
+        flash("Task status updated.", "success")
+    return redirect(request.referrer if request.referrer and request.referrer.startswith(request.host_url) else url_for("main.index"))
 
 
 @main_bp.route("/tasks/<int:task_id>/delete", methods=["POST"])
@@ -69,9 +110,8 @@ def delete_task(task_id):
 
 @main_bp.route("/healthz")
 def healthz():
-    """Simple endpoint used to confirm the container is up and can reach the DB."""
     try:
         task_repo.get_all()
         return {"status": "ok"}, 200
-    except Exception as exc:  # noqa: BLE001
-        return {"status": "error", "detail": str(exc)}, 500
+    except Exception:
+        return {"status": "error"}, 500
