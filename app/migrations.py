@@ -14,6 +14,8 @@ def upgrade_existing_tasks():
         return
     columns = {column["name"] for column in inspector.get_columns("tasks")}
     with db.engine.begin() as connection:
+        if "assignee_id" not in columns:
+            connection.execute(text("ALTER TABLE tasks ADD COLUMN assignee_id INTEGER REFERENCES users(id)"))
         if "priority" not in columns:
             connection.execute(text("ALTER TABLE tasks ADD COLUMN priority VARCHAR(20) NOT NULL DEFAULT 'medium'"))
         if "due_date" not in columns:

@@ -5,7 +5,7 @@ from typing import List, Optional
 from sqlalchemy import or_
 
 from app import db
-from app.models import Task
+from app.models import Task, User
 
 
 class TaskRepository:
@@ -25,6 +25,7 @@ class TaskRepository:
                 Task.title.ilike(term),
                 Task.description.ilike(term),
                 Task.assigned_to.ilike(term),
+                Task.assignee.has(User.name.ilike(term)),
             ))
         if status in ("pending", "in_progress", "done"):
             statement = statement.where(Task.status == status)
@@ -44,10 +45,10 @@ class TaskRepository:
         return db.session.execute(statement).scalars().all()
 
     def create(self, title: str, description="", assigned_to="", status="pending",
-               priority="medium", due_date=None) -> Task:
+               priority="medium", due_date=None, assignee_id=None) -> Task:
         task = Task(
             title=title, description=description, assigned_to=assigned_to,
-            status=status, priority=priority, due_date=due_date,
+            status=status, priority=priority, due_date=due_date, assignee_id=assignee_id,
         )
         db.session.add(task)
         db.session.commit()
@@ -57,7 +58,7 @@ class TaskRepository:
         task = self.get_by_id(task_id)
         if task is None:
             return None
-        allowed = {"title", "description", "assigned_to", "status", "priority", "due_date"}
+        allowed = {"title", "description", "assigned_to", "assignee_id", "status", "priority", "due_date"}
         for key, value in fields.items():
             if key in allowed:
                 setattr(task, key, value)

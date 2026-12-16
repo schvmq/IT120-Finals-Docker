@@ -1,11 +1,15 @@
 from datetime import date
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
 
 from app.repositories.task_repository import TaskRepository
+from app.repositories.user_repository import UserRepository
+from sqlalchemy.exc import IntegrityError
+from app import db
 
 main_bp = Blueprint("main", __name__)
 task_repo = TaskRepository()
+user_repo = UserRepository()
 
 STATUSES = ["pending", "in_progress", "done"]
 PRIORITIES = ["low", "medium", "high"]
@@ -27,7 +31,17 @@ def parse_form(task=None):
         due_date = date.fromisoformat(raw_date) if raw_date else None
     except ValueError:
         return None, "Please enter a valid due date."
+    assignee_raw = request.form.get("assignee_id", "").strip()
+    assignee_id = None
+    if assignee_raw:
+        try:
+            assignee_id = int(assignee_raw)
+        except ValueError:
+            return None, "Please select a valid team member."
+        if user_repo.get(assignee_id) is None:
+            return None, "Selected team member does not exist."
     return {
+        "assignee_id": assignee_id,
         "title": title,
         "description": request.form.get("description", "").strip(),
         "assigned_to": assignee,
@@ -51,7 +65,7 @@ def index():
     return render_template(
         "index.html", tasks=tasks, stats=stats, statuses=STATUSES,
         priorities=PRIORITIES, active_status=status, active_priority=priority,
-        query=query, sort=sort, view=view, today=date.today(),
+        query=query, sort=sort, view=view, today=date.today(), members=user_repo.all(),
     )
 
 
@@ -62,12 +76,14 @@ def new_task():
         if error:
             flash(error, "error")
             return render_template("task_form.html", task=None, statuses=STATUSES,
-                                   priorities=PRIORITIES, form=request.form), 400
-        task_repo.create(**fields)
+                                   priorities=PRIORITIES, form=request.form, members=user_repo.all()), 400
+        task = task_repo.create(**fields)
+        if request.accept_mimetypes.best == "application/json":
+            return jsonify({"ok": True, "id": task.id}), 201
         flash("Task successfully created.", "success")
         return redirect(url_for("main.index"))
     return render_template("task_form.html", task=None, statuses=STATUSES,
-                           priorities=PRIORITIES, form={})
+                           priorities=PRIORITIES, form={}, members=user_repo.all())
 
 
 @main_bp.route("/tasks/<int:task_id>/edit", methods=["GET", "POST"])
@@ -81,12 +97,12 @@ def edit_task(task_id):
         if error:
             flash(error, "error")
             return render_template("task_form.html", task=task, statuses=STATUSES,
-                                   priorities=PRIORITIES, form=request.form), 400
+                                   priorities=PRIORITIES, form=request.form, members=user_repo.all()), 400
         task_repo.update(task_id, **fields)
         flash("Task successfully updated.", "success")
         return redirect(url_for("main.index"))
     return render_template("task_form.html", task=task, statuses=STATUSES,
-                           priorities=PRIORITIES, form={})
+                           priorities=PRIORITIES, form={}, members=user_repo.all())
 
 
 @main_bp.route("/tasks/<int:task_id>/status", methods=["POST"])
@@ -115,3 +131,38 @@ def healthz():
         return {"status": "ok"}, 200
     except Exception:
         return {"status": "error"}, 500
+
+
+@main_bp.route("/api/tasks/<int:task_id>/status", methods=["POST"])
+def board_status(task_id):
+    status = (request.get_json(silent=True) or {}).get("status")
+    if status not in STATUSES:
+        return jsonify({"ok": False, "error": "Invalid status"}), 400
+    if task_repo.update(task_id, status=status) is None:
+        return jsonify({"ok": False, "error": "Task not found"}), 404
+    return jsonify({"ok": True})
+
+
+@main_bp.route("/members", methods=["GET", "POST"])
+def members():
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip() or None
+        if not name or len(name) > 100 or (email and (len(email) > 255 or "@" not in email)):
+            flash("Enter a valid name and optional email.", "error")
+        else:
+            try:
+                user_repo.add(name, email)
+                flash("Team member added.", "success")
+            except IntegrityError:
+                db.session.rollback()
+                flash("That name or email is already registered.", "error")
+        return redirect(url_for("main.members"))
+    return render_template("members.html", members=user_repo.all())
+
+
+@main_bp.route("/members/<int:member_id>/delete", methods=["POST"])
+def delete_member(member_id):
+    removed = user_repo.remove(member_id)
+    flash("Team member removed." if removed else "Member not found.", "success" if removed else "error")
+    return redirect(url_for("main.members"))
