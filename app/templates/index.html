@@ -1,50 +1,109 @@
 {% extends "base.html" %}
-{% block title %}Tasks{% endblock %}
+{% block title %}Overview{% endblock %}
 {% block content %}
+<section class="page-heading">
+  <div><div class="eyebrow">YOUR WORKSPACE</div><h1>Task overview <span class="hello">✦</span></h1>
+    <p class="page-subtitle">Stay organized, prioritize your work, and keep everything moving.</p></div>
+  <a class="btn btn-primary" href="#add-pending" data-focus-quick="pending"><span>＋</span> Create task</a>
+</section>
 
-<div class="toolbar">
-  <a class="btn btn-primary" href="{{ url_for('main.new_task') }}">+ New Task</a>
-  <div class="filters">
-    <a class="chip {{ 'active' if not active_status else '' }}" href="{{ url_for('main.index') }}">All</a>
-    {% for s in statuses %}
-      <a class="chip {{ 'active' if active_status == s else '' }}" href="{{ url_for('main.index', status=s) }}">{{ s.replace('_',' ') }}</a>
-    {% endfor %}
+<section class="stats-grid" aria-label="Task statistics">
+  <div class="stat-card"><div class="stat-top"><span>Total tasks</span><span class="stat-icon blue">▦</span></div><strong>{{ stats.total }}</strong><span class="stat-foot">Across all statuses</span></div>
+  <div class="stat-card"><div class="stat-top"><span>In progress</span><span class="stat-icon indigo">◷</span></div><strong>{{ stats.in_progress }}</strong><span class="stat-foot">Currently being worked on</span></div>
+  <div class="stat-card"><div class="stat-top"><span>Completed</span><span class="stat-icon green">✓</span></div><strong>{{ stats.done }}</strong><span class="stat-foot">{{ ((stats.done / stats.total) * 100)|round|int if stats.total else 0 }}% completion rate</span></div>
+  <div class="stat-card"><div class="stat-top"><span>Overdue</span><span class="stat-icon amber">!</span></div><strong>{{ stats.overdue }}</strong><span class="stat-foot">Need your attention</span></div>
+</section>
+
+<section class="section-heading">
+  <div><h2>Manage tasks</h2><p>Track progress and organize your daily workflow.</p></div>
+  <div class="view-switch" aria-label="View mode">
+    <a class="{{ 'selected' if view == 'board' else '' }}" href="{{ url_for('main.index', q=query, status=active_status, priority=active_priority, sort=sort, view='board') }}">▥ Board</a>
+    <a class="{{ 'selected' if view == 'list' else '' }}" href="{{ url_for('main.index', q=query, status=active_status, priority=active_priority, sort=sort, view='list') }}">☷ List</a>
   </div>
-</div>
+</section>
 
-{% if tasks %}
-<table class="task-table">
-  <thead>
-    <tr>
-      <th>Title</th>
-      <th>Assigned To</th>
-      <th>Status</th>
-      <th>Created</th>
-      <th></th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for task in tasks %}
-    <tr>
-      <td>
-        <strong>{{ task.title }}</strong>
-        {% if task.description %}<div class="desc">{{ task.description }}</div>{% endif %}
-      </td>
-      <td>{{ task.assigned_to or "&mdash;" }}</td>
-      <td><span class="status status-{{ task.status }}">{{ task.status.replace('_',' ') }}</span></td>
-      <td>{{ task.created_at.strftime('%Y-%m-%d %H:%M') if task.created_at else '' }}</td>
-      <td class="actions">
-        <a href="{{ url_for('main.edit_task', task_id=task.id) }}">Edit</a>
-        <form method="post" action="{{ url_for('main.delete_task', task_id=task.id) }}" onsubmit="return confirm('Delete this task?');">
-          <button type="submit" class="link-btn">Delete</button>
+<form class="filterbar" method="get" action="{{ url_for('main.index') }}">
+  <input type="hidden" name="view" value="{{ view }}">
+  <label class="search-wrap"><span>⌕</span><input aria-label="Search tasks" name="q" placeholder="Search tasks, descriptions, assignees..." value="{{ query }}"></label>
+  <label class="select-wrap"><span class="sr-only">Status</span><select name="status" aria-label="Filter by status" onchange="this.form.submit()">
+    <option value="">All statuses</option>
+    {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if active_status == s else '' }}>{{ s.replace('_',' ').title() }}</option>{% endfor %}
+  </select></label>
+  <label class="select-wrap"><span class="sr-only">Priority</span><select name="priority" aria-label="Filter by priority" onchange="this.form.submit()">
+    <option value="">All priorities</option>
+    {% for p in priorities %}<option value="{{ p }}" {{ 'selected' if active_priority == p else '' }}>{{ p.title() }} priority</option>{% endfor %}
+  </select></label>
+  <label class="select-wrap"><span class="sr-only">Sort</span><select name="sort" aria-label="Sort tasks" onchange="this.form.submit()">
+    <option value="newest" {{ 'selected' if sort == 'newest' else '' }}>Newest first</option>
+    <option value="oldest" {{ 'selected' if sort == 'oldest' else '' }}>Oldest first</option>
+    <option value="due" {{ 'selected' if sort == 'due' else '' }}>Due date</option>
+    <option value="priority" {{ 'selected' if sort == 'priority' else '' }}>Priority</option>
+  </select></label>
+  <button class="btn btn-secondary filter-apply" type="submit">Apply</button>
+  {% if query or active_status or active_priority or sort != 'newest' %}<a class="clear-filter" href="{{ url_for('main.index', view=view) }}">Clear</a>{% endif %}
+</form>
+
+{% if view == 'board' %}
+  <p class="board-help">Drag a task to a different column to update its status, or use its status menu.</p>
+  <div id="board-feedback" role="status" aria-live="polite"></div>
+  <section class="board">
+    {% for s, label, shade in [('pending','To do','todo'), ('in_progress','In progress','doing'), ('done','Completed','done')] %}
+    <div class="board-column" data-status="{{ s }}">
+      <div class="column-heading"><span class="column-marker {{ shade }}"></span><h3>{{ label }}</h3><span class="count">{{ tasks | selectattr('status', 'equalto', s) | list | length }}</span></div>
+      <div class="column-cards">
+        {% for task in tasks if task.status == s %}
+        <article class="task-card" draggable="true" data-task-id="{{ task.id }}" aria-label="{{ task.title }}. Drag to another column to change its status">
+          <div class="task-card-top"><span class="priority-tag {{ task.priority }}">{{ task.priority|title }} priority</span><span class="task-id">#{{ '%03d'|format(task.id) }}</span></div>
+          <h4><a href="{{ url_for('main.edit_task', task_id=task.id) }}">{{ task.title }}</a></h4>
+          {% if task.description %}<p class="task-description">{{ task.description|truncate(105) }}</p>{% endif %}
+          <div class="task-meta"><span>◷ {{ task.due_date.strftime('%b %d, %Y') if task.due_date else 'No due date' }}</span>{% if task.is_overdue %}<span class="overdue-tag">Overdue</span>{% endif %}</div>
+          <div class="card-bottom"><span class="assignee-avatar">{{ (task.assignee.name if task.assignee else (task.assigned_to or 'U'))[:1]|upper }}</span><span class="assignee-name">{{ task.assignee.name if task.assignee else (task.assigned_to or 'Unassigned') }}</span><a class="edit-link" href="{{ url_for('main.edit_task', task_id=task.id) }}">Edit ↗</a></div>
+          <form method="post" action="{{ url_for('main.change_status', task_id=task.id) }}" class="quick-status">
+            <label for="status-{{ task.id }}">Move to</label><select id="status-{{ task.id }}" name="status" onchange="this.form.submit()">
+              {% for opt in statuses %}<option value="{{ opt }}" {{ 'selected' if opt == task.status else '' }}>{{ opt.replace('_',' ').title() }}</option>{% endfor %}
+            </select>
+          </form>
+        </article>
+        {% else %}
+        <div class="column-empty"><span>✦</span><p>No tasks here yet</p><small>Tasks in this stage will appear here.</small></div>
+        {% endfor %}
+      </div>
+      <div class="quick-create" id="add-{{ s }}">
+        <button type="button" class="quick-add-trigger" data-open-form="{{ s }}">＋ Add task</button>
+        <form method="post" action="{{ url_for('main.new_task') }}" class="quick-create-form" data-inline-form="{{ s }}" hidden>
+          <label class="sr-only" for="title-{{ s }}">Task title</label>
+          <input id="title-{{ s }}" type="text" name="title" placeholder="Task name..." maxlength="150" required>
+          <label class="sr-only" for="description-{{ s }}">Description</label>
+          <textarea id="description-{{ s }}" name="description" rows="2" placeholder="Add a description (optional)"></textarea>
+          <div class="quick-fields">
+            <label>Assignee <select name="assignee_id"><option value="">Unassigned</option>{% for member in members %}<option value="{{ member.id }}">{{ member.name }}</option>{% endfor %}</select></label>
+            <label>Due date <input type="date" name="due_date"></label>
+            <label>Priority <select name="priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label>
+          </div>
+          <input type="hidden" name="status" value="{{ s }}">
+          <div class="quick-create-actions"><button type="button" class="btn btn-secondary" data-cancel-form>Cancel</button><button type="submit" class="btn btn-primary">Save task</button></div>
+          <p class="quick-error" role="alert"></p>
         </form>
-      </td>
-    </tr>
+      </div>
+    </div>
     {% endfor %}
-  </tbody>
-</table>
+  </section>
+  <script defer src="{{ url_for('static', filename='board.js') }}"></script>
 {% else %}
-<p class="empty">No tasks yet. Create the first one.</p>
+  <div class="table-panel">
+    <div class="table-heading"><h3>All tasks</h3><span>{{ tasks|length }} results</span></div>
+    {% if tasks %}
+    <div class="table-scroll"><table class="task-table"><thead><tr><th>Task</th><th>Assignee</th><th>Priority</th><th>Due date</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>{% for task in tasks %}<tr>
+      <td><a class="task-title" href="{{ url_for('main.edit_task', task_id=task.id) }}">{{ task.title }}</a><div class="desc">{{ task.description|truncate(75) if task.description else 'No description' }}</div></td>
+      <td>{{ task.assignee.name if task.assignee else (task.assigned_to or 'Unassigned') }}</td>
+      <td><span class="priority-tag {{ task.priority }}">{{ task.priority|title }}</span></td>
+      <td class="{{ 'text-overdue' if task.is_overdue else '' }}">{{ task.due_date.strftime('%b %d, %Y') if task.due_date else '—' }}</td>
+      <td><span class="status-tag {{ task.status }}">{{ task.status.replace('_',' ').title() }}</span></td>
+      <td><div class="row-actions"><a href="{{ url_for('main.edit_task', task_id=task.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('main.delete_task', task_id=task.id) }}" onsubmit="return confirm('Delete this task permanently?')"><button type="submit" class="delete-link">Delete</button></form></div></td>
+    </tr>{% endfor %}</tbody></table></div>
+    {% else %}<div class="table-empty">No tasks match your filters. <a href="{{ url_for('main.new_task') }}">Create a task</a> or <a href="{{ url_for('main.index', view='list') }}">clear filters</a>.</div>{% endif %}
+  </div>
 {% endif %}
-
 {% endblock %}
