@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 
@@ -7,7 +9,15 @@ db = SQLAlchemy()
 
 
 def create_app():
-    app = Flask(__name__)
+    # HTML/CSS/JS are kept in the independent frontend directory, while
+    # Flask routes, models, repositories and tests live in backend/.
+    workspace_root = Path(__file__).resolve().parents[2]
+    app = Flask(
+        __name__,
+        template_folder=str(workspace_root / "frontend" / "templates"),
+        static_folder=str(workspace_root / "frontend" / "static"),
+        static_url_path="/static",
+    )
     app.config.from_object(Config)
     db.init_app(app)
 
