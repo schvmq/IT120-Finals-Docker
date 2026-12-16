@@ -43,6 +43,7 @@
   <tr><td class="label">Technology Stack</td><td>Flask (Python), PostgreSQL, SQLAlchemy, Gunicorn, Docker, Docker Compose</td></tr>
   <tr><td class="label">Software Design Pattern</td><td>Repository Pattern</td></tr>
   <tr><td class="label">Repository</td><td>IT120-Finals-Docker (GitHub), branch <span class="inline-code">main</span></td></tr>
+  <tr><td class="label">Group Members</td><td>[Insert 5 Group Member Names Here]</td></tr>
 </table>
 
 <h2>1. System Overview</h2>
@@ -100,6 +101,11 @@ The application is split into two containers, defined and orchestrated together 
 
 <p>Request flow:</p>
 <p class="small"><strong>Web Browser → (mapped port) → web container (Flask/Gunicorn) → (Compose network) → db container (PostgreSQL)</strong></p>
+
+<div class="diagram">
+  <img src="docker-architecture-diagram.svg">
+  <div class="small">Figure 1 — Multi-Container Docker Architecture: Browser connects via port 8000:8000 to task-mgmt-web, which communicates with task-mgmt-db over the Compose network and persists data in db_data.</div>
+</div>
 
 <ul>
   <li><strong>Port Mapping:</strong> host port <span class="inline-code">${WEB_PORT:-8000}</span> is mapped to container port <span class="inline-code">8000</span>, so the app is reachable at <span class="inline-code">http://localhost:8000</span>.</li>
@@ -160,7 +166,7 @@ substitute a fake/in-memory repository for testing without needing a real databa
 
 <div class="diagram">
   <img src="repository-pattern-diagram.svg">
-  <div class="small">Figure 1 — Repository Pattern: Routes depend on the TaskRepository abstraction, which is the only component that talks to the Task model and the PostgreSQL database.</div>
+  <div class="small">Figure 2 — Repository Pattern: Routes depend on the TaskRepository abstraction, which is the only component that talks to the Task model and the PostgreSQL database.</div>
 </div>
 
 <h3>4.5 Code Implementation</h3>
@@ -236,7 +242,7 @@ member directory are all driven through these two repositories.
 </p>
 
 <h3>4.6 Architecture / Diagram</h3>
-<p>See Figure 1 above (Section 4.4), which illustrates the Browser → Routes → TaskRepository →
+<p>See Figure 2 above (Section 4.4), which illustrates the Browser → Routes → TaskRepository →
 Task Model → PostgreSQL flow and shows that only the repository classes touch the database
 directly.</p>
 
@@ -295,6 +301,39 @@ CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "run:app"]</pre>
   <tr><td>Tear down</td><td><span class="inline-code">docker compose down</span></td></tr>
 </table>
 
+<h3>5.4 Verified Docker Build, Runtime &amp; Persistence Output</h3>
+<p>The following outputs were captured directly from running Docker Compose on <span class="inline-code">main</span>:</p>
+<pre>Docker version 29.10.2, build 57d3ebd
+Docker Compose version v5.8.1
+
+$ docker images it120-web
+IMAGE              ID             DISK USAGE   CONTENT SIZE   EXTRA
+it120-web:latest   db872c5a711f        237MB         57.1MB   U
+
+$ docker compose ps
+NAME            IMAGE                COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+task-mgmt-db    postgres:16-alpine   "docker-entrypoint.s…"   db        6 minutes ago   Up 6 minutes (healthy)   5432/tcp
+task-mgmt-web   it120-web            "gunicorn --bind 0.0…"   web       6 minutes ago   Up 6 minutes             0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+
+$ docker volume ls --filter "name=it120"
+DRIVER    VOLUME NAME
+local     it120_db_data
+
+$ docker logs task-mgmt-web --tail 5
+[2026-12-16 19:55:20 +0000] [1] [INFO] Starting gunicorn 22.0.0
+[2026-12-16 19:55:20 +0000] [1] [INFO] Listening at: http://0.0.0.0:8000 (1)
+[2026-12-16 19:55:20 +0000] [1] [INFO] Using worker: sync
+[2026-12-16 19:55:20 +0000] [7] [INFO] Booting worker with pid: 7
+[2026-12-16 19:55:20 +0000] [8] [INFO] Booting worker with pid: 8</pre>
+<p>
+  <strong>Health &amp; Persistence Verification:</strong> <span class="inline-code">GET http://localhost:8000/healthz</span>
+  returned <span class="inline-code">{"status": "ok"}</span> (HTTP 200). A task created via
+  <span class="inline-code">POST /tasks/new</span> remained present after running
+  <span class="inline-code">docker compose down</span> followed by
+  <span class="inline-code">docker compose up -d</span>, confirming that the
+  <span class="inline-code">it120_db_data</span> volume persists PostgreSQL data across container recreation.
+</p>
+
 <h2>6. Testing Results</h2>
 <p>
 Automated regression tests (<span class="inline-code">tests/test_tasks.py</span>, run with
@@ -315,17 +354,28 @@ tests/test_tasks.py::test_drag_drop_api_persists_status PASSED
 tests/test_tasks.py::test_member_deletion_unassigns_task_without_deleting_it PASSED
 tests/test_tasks.py::test_invalid_assignee_rejected PASSED
 ======================== 10 passed ========================</pre>
-<div class="note">
-  <strong>Fill in this section with your own screenshots</strong> after running
-  <span class="inline-code">docker compose up --build -d</span> on your machine: image build
-  output, <span class="inline-code">docker ps</span> showing both containers running, the
-  dashboard and Kanban board loading in a browser at <span class="inline-code">localhost:8000</span>,
-  creating/editing a task, dragging a card between columns, adding a team member and assigning a
-  task to them, filtering/searching, and <span class="inline-code">docker compose logs</span>.
-  Also confirm that stopping and restarting the containers (<span class="inline-code">docker compose down</span>
-  then <span class="inline-code">up</span> again, without <span class="inline-code">-v</span>) keeps
-  previously created tasks and members, demonstrating that the <span class="inline-code">db_data</span>
-  volume persists data correctly.
+
+<h3>6.1 Live Application Screenshots (Running in Docker)</h3>
+<p>All screenshots below were captured from the live containerized application at <span class="inline-code">http://localhost:8000</span>:</p>
+
+<div class="diagram">
+  <img src="screenshots/01-team-members.png" style="border: 1px solid #cbd5e1; border-radius: 6px;">
+  <div class="small">Figure 3 — Team Members Directory (<span class="inline-code">/members</span>) showing member creation ("Maria Santos").</div>
+</div>
+
+<div class="diagram">
+  <img src="screenshots/02-dashboard-board.png" style="border: 1px solid #cbd5e1; border-radius: 6px;">
+  <div class="small">Figure 4 — Dashboard &amp; Kanban Board (<span class="inline-code">/</span>) showing live statistics and task "Prepare Docker Demo" assigned to Maria Santos.</div>
+</div>
+
+<div class="diagram">
+  <img src="screenshots/03-kanban-status-updated.png" style="border: 1px solid #cbd5e1; border-radius: 6px;">
+  <div class="small">Figure 5 — Updated Kanban Board after moving "Prepare Docker Demo" to In Progress, updating both the column and dashboard stats.</div>
+</div>
+
+<div class="diagram">
+  <img src="screenshots/04-list-view.png" style="border: 1px solid #cbd5e1; border-radius: 6px;">
+  <div class="small">Figure 6 — List View (<span class="inline-code">/?view=list</span>) displaying the sortable task table with assignee, priority, and status.</div>
 </div>
 
 <h2>7. Advantages and Limitations of Using Docker for This Project</h2>

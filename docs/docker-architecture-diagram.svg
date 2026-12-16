@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a8a"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="760" height="260" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Docker Compose Network Box -->
+  <rect x="200" y="24" width="540" height="212" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="216" y="46" font-size="12" font-weight="bold" fill="#1e40af">Docker Compose Network (it120_default)</text>
+
+  <!-- Web Browser -->
+  <rect x="22" y="88" width="136" height="84" rx="8" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+  <text x="90" y="118" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Web Browser</text>
+  <text x="90" y="138" text-anchor="middle" font-size="11" fill="#475569">http://localhost:8000</text>
+  <text x="90" y="154" text-anchor="middle" font-size="10" fill="#64748b">Host Machine</text>
+
+  <!-- Arrow Browser -> Web Container -->
+  <line x1="158" y1="130" x2="224" y2="130" stroke="#1e3a8a" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="191" y="118" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e3a8a">8000:8000</text>
+
+  <!-- Web Container -->
+  <rect x="226" y="72" width="180" height="116" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="316" y="96" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">task-mgmt-web</text>
+  <text x="316" y="114" text-anchor="middle" font-size="11" fill="#334155">Image: it120-web</text>
+  <text x="316" y="132" text-anchor="middle" font-size="11" fill="#334155">Flask 3 + Gunicorn</text>
+  <text x="316" y="150" text-anchor="middle" font-size="10" fill="#475569">TaskRepository / UserRepository</text>
+  <text x="316" y="170" text-anchor="middle" font-size="10" fill="#0f766e">depends_on: db (healthy)</text>
+
+  <!-- Arrow Web Container -> DB Container -->
+  <line x1="406" y1="130" x2="466" y2="130" stroke="#1e3a8a" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="436" y="118" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e3a8a">db:5432</text>
+
+  <!-- DB Container -->
+  <rect x="468" y="64" width="150" height="92" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+  <text x="543" y="88" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f766e">task-mgmt-db</text>
+  <text x="543" y="106" text-anchor="middle" font-size="11" fill="#334155">postgres:16-alpine</text>
+  <text x="543" y="124" text-anchor="middle" font-size="10" fill="#475569">Healthcheck: pg_isready</text>
+  <text x="543" y="142" text-anchor="middle" font-size="10" fill="#64748b">Port 5432 (internal)</text>
+
+  <!-- Arrow DB Container -> Volume -->
+  <line x1="543" y1="156" x2="543" y2="180" stroke="#1e3a8a" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Volume -->
+  <rect x="454" y="182" width="178" height="42" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <text x="543" y="200" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400e">Volume: db_data</text>
+  <text x="543" y="215" text-anchor="middle" font-size="10" fill="#78350f">/var/lib/postgresql/data</text>
+</svg>
