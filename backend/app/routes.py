@@ -1,21 +1,51 @@
 from datetime import date
 
-from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
+from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for, session, abort
 
 from app.repositories.task_repository import TaskRepository
 from app.repositories.user_repository import UserRepository
+from app.repositories.team_repository import TeamRepository
 from sqlalchemy.exc import IntegrityError
 from app import db
 
 main_bp = Blueprint("main", __name__)
 task_repo = TaskRepository()
 user_repo = UserRepository()
+team_repo = TeamRepository()
 
 STATUSES = ["pending", "in_progress", "done"]
 PRIORITIES = ["low", "medium", "high"]
 
 
+def current_team():
+    team_id = session.get("team_id")
+    team = team_repo.get(team_id) if isinstance(team_id, int) else None
+    if not team:
+        teams = team_repo.all()
+        if not teams:
+            abort(503)
+        team = teams[0]
+        session["team_id"] = team.id
+    return team
+
+
+@main_bp.app_context_processor
+def inject_teams():
+    return {"active_team": current_team(), "all_teams": team_repo.all()}
+
+
+def scoped_task(task_id):
+    task = task_repo.get_by_id(task_id, team_id=current_team().id)
+    if not task:
+        abort(404)
+    return task
+
+
 def parse_form(task=None):
+    # Tasks always belong to the team selected in the sidebar.
+    active_team_id = current_team().id
+    if request.form.get("team_id", "").strip() not in ("", str(active_team_id)):
+        return None, "Switch teams in the sidebar before creating a task."
     title = request.form.get("title", "").strip()
     if not title or len(title) > 150:
         return None, "Please enter a title of up to 150 characters."
@@ -38,8 +68,8 @@ def parse_form(task=None):
             assignee_id = int(assignee_raw)
         except ValueError:
             return None, "Please select a valid team member."
-        if user_repo.get(assignee_id) is None:
-            return None, "Selected team member does not exist."
+        if not any(u.id == assignee_id for u in team_repo.members(active_team_id)):
+            return None, "Assignee must belong to the active team."
     return {
         "assignee_id": assignee_id,
         "title": title,
@@ -60,12 +90,12 @@ def index():
     view = request.args.get("view", "board")
     if view not in ("board", "list"):
         view = "board"
-    tasks = task_repo.search(query=query, status=status, priority=priority, sort=sort)
-    stats = task_repo.get_stats()
+    tasks = task_repo.search(query=query, status=status, priority=priority, sort=sort, team_id=current_team().id)
+    stats = task_repo.get_stats(current_team().id)
     return render_template(
         "index.html", tasks=tasks, stats=stats, statuses=STATUSES,
         priorities=PRIORITIES, active_status=status, active_priority=priority,
-        query=query, sort=sort, view=view, today=date.today(), members=user_repo.all(),
+        query=query, sort=sort, view=view, today=date.today(), members=team_repo.members(current_team().id),
     )
 
 
@@ -76,41 +106,39 @@ def new_task():
         if error:
             flash(error, "error")
             return render_template("task_form.html", task=None, statuses=STATUSES,
-                                   priorities=PRIORITIES, form=request.form, members=user_repo.all()), 400
-        task = task_repo.create(**fields)
+                                   priorities=PRIORITIES, form=request.form, members=team_repo.members(current_team().id)), 400
+        task = task_repo.create(**fields, team_id=current_team().id)
         if request.accept_mimetypes.best == "application/json":
-            return jsonify({"ok": True, "id": task.id}), 201
+            return jsonify({"ok": True, "id": task.id, "team_id": current_team().id}), 201
         flash("Task successfully created.", "success")
         return redirect(url_for("main.index"))
     return render_template("task_form.html", task=None, statuses=STATUSES,
-                           priorities=PRIORITIES, form={}, members=user_repo.all())
+                           priorities=PRIORITIES, form={}, members=team_repo.members(current_team().id))
 
 
 @main_bp.route("/tasks/<int:task_id>/edit", methods=["GET", "POST"])
 def edit_task(task_id):
-    task = task_repo.get_by_id(task_id)
-    if task is None:
-        flash("Task not found.", "error")
-        return redirect(url_for("main.index"))
+    task = scoped_task(task_id)
     if request.method == "POST":
         fields, error = parse_form(task)
         if error:
             flash(error, "error")
             return render_template("task_form.html", task=task, statuses=STATUSES,
-                                   priorities=PRIORITIES, form=request.form, members=user_repo.all()), 400
-        task_repo.update(task_id, **fields)
+                                   priorities=PRIORITIES, form=request.form, members=team_repo.members(current_team().id)), 400
+        task_repo.update(task_id, team_id=current_team().id, **fields)
         flash("Task successfully updated.", "success")
         return redirect(url_for("main.index"))
     return render_template("task_form.html", task=task, statuses=STATUSES,
-                           priorities=PRIORITIES, form={}, members=user_repo.all())
+                           priorities=PRIORITIES, form={}, members=team_repo.members(current_team().id))
 
 
 @main_bp.route("/tasks/<int:task_id>/status", methods=["POST"])
 def change_status(task_id):
+    scoped_task(task_id)
     status = request.form.get("status", "")
     if status not in STATUSES:
         flash("Invalid status.", "error")
-    elif task_repo.update(task_id, status=status) is None:
+    elif task_repo.update(task_id, team_id=current_team().id, status=status) is None:
         flash("Task not found.", "error")
     else:
         flash("Task status updated.", "success")
@@ -119,7 +147,8 @@ def change_status(task_id):
 
 @main_bp.route("/tasks/<int:task_id>/delete", methods=["POST"])
 def delete_task(task_id):
-    deleted = task_repo.delete(task_id)
+    scoped_task(task_id)
+    deleted = task_repo.delete(task_id, team_id=current_team().id)
     flash("Task deleted." if deleted else "Task not found.", "success" if deleted else "error")
     return redirect(url_for("main.index"))
 
@@ -127,18 +156,19 @@ def delete_task(task_id):
 @main_bp.route("/healthz")
 def healthz():
     try:
-        task_repo.get_all()
-        return {"status": "ok"}, 200
+        task_repo.get_all(current_team().id)
+        return {"status": "ok", "database": "connected", "active_project_id": current_team().id}, 200
     except Exception:
         return {"status": "error"}, 500
 
 
 @main_bp.route("/api/tasks/<int:task_id>/status", methods=["POST"])
 def board_status(task_id):
+    scoped_task(task_id)
     status = (request.get_json(silent=True) or {}).get("status")
     if status not in STATUSES:
         return jsonify({"ok": False, "error": "Invalid status"}), 400
-    if task_repo.update(task_id, status=status) is None:
+    if task_repo.update(task_id, team_id=current_team().id, status=status) is None:
         return jsonify({"ok": False, "error": "Task not found"}), 404
     return jsonify({"ok": True})
 
@@ -152,17 +182,57 @@ def members():
             flash("Enter a valid name and optional email.", "error")
         else:
             try:
-                user_repo.add(name, email)
-                flash("Team member added.", "success")
+                existing = next((u for u in user_repo.all() if u.name.lower() == name.lower()), None)
+                member = existing or user_repo.add(name, email)
+                team_repo.add_member(current_team().id, member)
+                flash("Member added to this project.", "success")
             except IntegrityError:
                 db.session.rollback()
                 flash("That name or email is already registered.", "error")
         return redirect(url_for("main.members"))
-    return render_template("members.html", members=user_repo.all())
+    return render_template("members.html", members=team_repo.members(current_team().id))
 
 
 @main_bp.route("/members/<int:member_id>/delete", methods=["POST"])
 def delete_member(member_id):
-    removed = user_repo.remove(member_id)
+    member = user_repo.get(member_id)
+    removed = team_repo.remove_member(current_team().id, member) if member else False
     flash("Team member removed." if removed else "Member not found.", "success" if removed else "error")
     return redirect(url_for("main.members"))
+
+
+@main_bp.route("/teams/new", methods=["POST"])
+def new_team():
+    name = request.form.get("name", "").strip()
+    if not name or len(name) > 120:
+        flash("Enter a project name (maximum 120 characters).", "error")
+    else:
+        try:
+            team = team_repo.create(name)
+            session["team_id"] = team.id
+            flash("Project created. Add team members to get started.", "success")
+        except IntegrityError:
+            db.session.rollback()
+            flash("That project name already exists.", "error")
+    return redirect(url_for("main.members"))
+
+
+@main_bp.route("/teams/<int:team_id>/switch", methods=["POST"])
+def switch_team(team_id):
+    if not team_repo.get(team_id):
+        abort(404)
+    session["team_id"] = team_id
+    destination = "main.members" if request.form.get("return_to") == "members" else "main.index"
+    return redirect(url_for(destination))
+
+
+@main_bp.route("/api/teams/<int:team_id>/members", methods=["GET"])
+def team_member_options(team_id):
+    """Return only members belonging to the requested team."""
+    if team_repo.get(team_id) is None:
+        return jsonify({"error": "Team not found"}), 404
+    return jsonify({
+        "team_id": team_id,
+        "members": [{"id": member.id, "name": member.name}
+                    for member in team_repo.members(team_id)],
+    })

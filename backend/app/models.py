@@ -3,6 +3,19 @@ from datetime import date, datetime
 from app import db
 
 
+team_members = db.Table("team_members",
+    db.Column("team_id", db.Integer, db.ForeignKey("teams.id"), primary_key=True),
+    db.Column("user_id", db.Integer, db.ForeignKey("users.id"), primary_key=True))
+
+
+class Team(db.Model):
+    __tablename__ = "teams"
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(120), nullable=False, unique=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    members = db.relationship("User", secondary=team_members, backref="teams")
+
+
 class User(db.Model):
     """Persistent team-member directory."""
     __tablename__ = "users"
@@ -21,6 +34,8 @@ class Task(db.Model):
     title = db.Column(db.String(150), nullable=False)
     description = db.Column(db.Text, nullable=True)
     assigned_to = db.Column(db.String(100), nullable=True)
+    team_id = db.Column(db.Integer, db.ForeignKey("teams.id"), nullable=True)
+    team = db.relationship("Team", backref="tasks")
     assignee_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
     assignee = db.relationship("User", backref="tasks")
     status = db.Column(db.String(20), nullable=False, default="pending")

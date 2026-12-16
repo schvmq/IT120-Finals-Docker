@@ -1,6 +1,7 @@
 (() => {
   const board = document.querySelector('.board');
-  if (!board) return;
+  // Inline creation works in both Kanban and List views.
+  const root = document;
 
   const feedback = document.querySelector('#board-feedback');
   const notify = (message, error = false) => {
@@ -9,7 +10,7 @@
   };
 
   let dragged = null;
-  for (const card of board.querySelectorAll('.task-card')) {
+  for (const card of (board ? board.querySelectorAll('.task-card') : [])) {
     card.addEventListener('dragstart', (event) => {
       if (event.target.closest('button, select, input, textarea, a')) {
         event.preventDefault();
@@ -27,7 +28,7 @@
     });
   }
 
-  for (const column of board.querySelectorAll('.board-column')) {
+  for (const column of (board ? board.querySelectorAll('.board-column') : [])) {
     column.addEventListener('dragover', (event) => {
       if (!dragged) return;
       event.preventDefault();
@@ -58,11 +59,10 @@
   }
 
   const showForm = (name) => {
-    const form = board.querySelector('[data-inline-form="' + name + '"]');
-    const button = board.querySelector('[data-open-form="' + name + '"]');
-    if (!form || !button) return;
+    const form = root.querySelector('[data-inline-form="' + name + '"]');
+    if (!form) return;
     form.hidden = false;
-    button.hidden = true;
+    root.querySelectorAll('[data-open-form="' + name + '"]').forEach(button => button.hidden = true);
     form.querySelector('[name="title"]').focus();
   };
 
@@ -70,15 +70,16 @@
     showForm(button.dataset.focusQuick);
   }));
 
-  board.querySelectorAll('[data-open-form]').forEach(button => button.addEventListener('click', () => showForm(button.dataset.openForm)));
+  root.querySelectorAll('[data-open-form]').forEach(button => button.addEventListener('click', () => showForm(button.dataset.openForm)));
 
-  board.querySelectorAll('.quick-create-form').forEach(form => {
-    const button = form.parentElement.querySelector('[data-open-form]');
+  root.querySelectorAll('[data-inline-form]').forEach(form => {
+    const group = form.dataset.inlineForm;
+    const buttons = () => root.querySelectorAll('[data-open-form="' + group + '"]');
     const submit = form.querySelector('[type="submit"]');
     form.querySelector('[data-cancel-form]').addEventListener('click', () => {
       form.reset();
       form.hidden = true;
-      button.hidden = false;
+      buttons().forEach(button => button.hidden = false);
       form.querySelector('.quick-error').textContent = '';
     });
     form.addEventListener('submit', async event => {

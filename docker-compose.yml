@@ -1,6 +1,8 @@
 services:
   web:
-    build: .
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     container_name: task-mgmt-web
     ports:
       - "${WEB_PORT:-8000}:8000"

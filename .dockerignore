@@ -1,9 +1,9 @@
-__pycache__
+__pycache__/
 *.pyc
-.git
+.git/
 .gitignore
 .env
-venv
-.venv
+venv/
+.venv/
 docs/
 README.md
