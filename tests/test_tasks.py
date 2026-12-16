@@ -22,7 +22,7 @@ def client(monkeypatch, tmp_path):
 def test_empty_workspace(client):
     response = client.get("/")
     assert response.status_code == 200
-    assert b"Task overview" in response.data
+    assert b"General Project" in response.data
 
 
 def test_create_and_filter(client):
