@@ -2,7 +2,7 @@
 
 from flask import Blueprint, jsonify, render_template, request
 
-from app.auth import can_assign_others, can_create_task, can_edit_task, get_current_user, is_team_leader
+from app.auth import accessible_teams, can_assign_others, can_create_task, can_edit_task, get_current_user, is_team_leader
 from app.repositories.task_repository import TaskRepository
 from app.repositories.team_repository import TeamRepository
 from app.repositories.user_repository import UserRepository
@@ -22,7 +22,7 @@ def inject_context():
     user = get_current_user(user_repo)
     return {
         "active_team": team,
-        "all_teams": team_repo.all(),
+        "all_teams": accessible_teams(team_repo.all(), user),
         "current_user": user,
         "all_users": user_repo.all(),
         "is_leader": is_team_leader(team, user),

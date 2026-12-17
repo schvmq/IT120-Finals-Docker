@@ -4,7 +4,7 @@ from flask import abort, flash, jsonify, redirect, render_template, request, ses
 from sqlalchemy.exc import IntegrityError
 
 from app import db
-from app.auth import get_current_user
+from app.auth import can_access_team, get_current_user
 from app.routes import main_bp, team_repo, user_repo
 from app.routes.helpers import current_team
 
@@ -58,8 +58,11 @@ def new_team():
 
 @main_bp.route("/teams/<int:team_id>/switch", methods=["POST"])
 def switch_team(team_id):
-    if not team_repo.get(team_id):
+    team = team_repo.get(team_id)
+    if not team:
         abort(404)
+    if not can_access_team(team, get_current_user(user_repo)):
+        abort(403)
     session["team_id"] = team_id
     destination = "main.members" if request.form.get("return_to") == "members" else "main.index"
     return redirect(url_for(destination))
@@ -68,8 +71,11 @@ def switch_team(team_id):
 @main_bp.route("/api/teams/<int:team_id>/members", methods=["GET"])
 def team_member_options(team_id):
     """Return only members belonging to the requested team."""
-    if team_repo.get(team_id) is None:
+    team = team_repo.get(team_id)
+    if team is None:
         return jsonify({"error": "Team not found"}), 404
+    if not can_access_team(team, get_current_user(user_repo)):
+        return jsonify({"error": "Forbidden"}), 403
     return jsonify({
         "team_id": team_id,
         "members": [{"id": m.id, "name": m.name} for m in team_repo.members(team_id)],

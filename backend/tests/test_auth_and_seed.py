@@ -77,3 +77,12 @@ def test_team_leader_create_and_edit_lock_rules(client):
     assert client.post(f"/api/tasks/{tid}/status", json={"status": "in_progress"}).status_code == 200
     client.post("/login", data={"identifier": "Sacha"})
     assert client.post(f"/tasks/{tid}/edit", data={"title": "Too Late", "assignee_id": "4", "status": "in_progress", "priority": "low"}).status_code == 403
+
+    # Team-level RBAC: Alex Santos is not in Campus Event Portal (team 2)
+    client.post("/login", data={"identifier": "Alex Santos"})
+    assert b"Campus Event Portal" not in client.get("/").data
+    assert client.post("/teams/2/switch").status_code == 403
+    assert client.get("/api/teams/2/members").status_code == 403
+    # Sacha IS in both teams
+    client.post("/login", data={"identifier": "Sacha"})
+    assert b"Campus Event Portal" in client.get("/").data

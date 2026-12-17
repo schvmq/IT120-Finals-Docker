@@ -4,7 +4,7 @@ from datetime import date
 
 from flask import abort, request, session
 
-from app.auth import can_assign_others, get_current_user
+from app.auth import accessible_teams, can_assign_others, get_current_user
 from app.routes import task_repo, team_repo, user_repo
 
 STATUSES = ["pending", "in_progress", "done"]
@@ -12,14 +12,15 @@ PRIORITIES = ["low", "medium", "high"]
 
 
 def current_team():
-    """Return the active Team from session, defaulting to the first team."""
+    """Return the active Team from session, scoped to teams the user can access."""
+    user = get_current_user(user_repo)
+    allowed = accessible_teams(team_repo.all(), user)
+    if not allowed:
+        abort(403)
     team_id = session.get("team_id")
-    team = team_repo.get(team_id) if isinstance(team_id, int) else None
+    team = next((t for t in allowed if t.id == team_id), None) if isinstance(team_id, int) else None
     if not team:
-        teams = team_repo.all()
-        if not teams:
-            abort(503)
-        team = teams[0]
+        team = allowed[0]
         session["team_id"] = team.id
     return team
 
