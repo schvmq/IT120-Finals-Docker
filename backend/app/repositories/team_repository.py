@@ -41,3 +41,13 @@ class TeamRepository:
         team.members.remove(member)
         db.session.commit()
         return True
+
+    def delete(self, team_id):
+        team = self.get(team_id)
+        if team is None:
+            return False
+        Task.query.filter_by(team_id=team_id).delete()
+        team.members.clear()
+        db.session.delete(team)
+        db.session.commit()
+        return True

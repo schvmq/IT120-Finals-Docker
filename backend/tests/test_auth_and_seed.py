@@ -89,3 +89,8 @@ def test_team_leader_create_and_edit_lock_rules(client):
     client.post("/login", data={"identifier": "Sacha"})
     assert b"Campus Event Portal" in client.get("/").data
     assert client.post("/members/5/delete").status_code == 302
+    # Non-leader Sacha cannot delete Campus Event Portal (team 2), but Liam Torres (leader) CAN
+    assert client.post("/teams/2/delete").status_code == 403
+    client.post("/login", data={"identifier": "Liam Torres"})
+    assert client.post("/teams/2/delete").status_code == 302
+    assert len(TeamRepository().all()) == 1

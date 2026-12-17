@@ -4,7 +4,7 @@ from flask import abort, flash, jsonify, redirect, render_template, request, ses
 from sqlalchemy.exc import IntegrityError
 
 from app import db
-from app.auth import can_access_team, can_manage_members, get_current_user
+from app.auth import can_access_team, can_manage_members, get_current_user, is_team_leader
 from app.routes import main_bp, team_repo, user_repo
 from app.routes.helpers import current_team
 
@@ -69,6 +69,23 @@ def switch_team(team_id):
     session["team_id"] = team_id
     destination = "main.members" if request.form.get("return_to") == "members" else "main.index"
     return redirect(url_for(destination))
+
+
+@main_bp.route("/teams/<int:team_id>/delete", methods=["POST"])
+def delete_team(team_id):
+    team = team_repo.get(team_id)
+    if not team:
+        abort(404)
+    if not is_team_leader(team, get_current_user(user_repo)):
+        abort(403)
+    if len(team_repo.all()) <= 1:
+        flash("Cannot delete the only remaining team.", "error")
+        return redirect(url_for("main.members"))
+    name = team.name
+    team_repo.delete(team_id)
+    session.pop("team_id", None)
+    flash(f"Deleted team '{name}'.", "success")
+    return redirect(url_for("main.members"))
 
 
 @main_bp.route("/api/teams/<int:team_id>/members", methods=["GET"])
