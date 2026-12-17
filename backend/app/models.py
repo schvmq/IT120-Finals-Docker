@@ -12,6 +12,8 @@ class Team(db.Model):
     __tablename__ = "teams"
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(120), nullable=False, unique=True)
+    leader_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    leader = db.relationship("User", foreign_keys=[leader_id])
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     members = db.relationship("User", secondary=team_members, backref="teams")
 

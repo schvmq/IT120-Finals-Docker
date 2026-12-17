@@ -34,7 +34,10 @@
         const response = await fetch(form.action, {
           method: 'POST', headers: {'Accept': 'application/json'}, body: new FormData(form)
         });
-        if (!response.ok) throw new Error('Unable to create task. Check the required fields.');
+        if (!response.ok) {
+          const data = await response.json().catch(() => ({}));
+          throw new Error(data.error || 'Unable to create task. Check the required fields.');
+        }
         window.location.reload();
       } catch (e) {
         error.textContent = e.message;

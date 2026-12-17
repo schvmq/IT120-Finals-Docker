@@ -1,4 +1,4 @@
-"""Decoupled session authentication and task-status authorization helpers."""
+"""Decoupled session authentication and role-based task authorization helpers."""
 
 from flask import session
 
@@ -6,9 +6,7 @@ from flask import session
 def get_current_user(user_repo):
     """Return the currently signed-in User, or None if not logged in."""
     user_id = session.get("user_id")
-    if not isinstance(user_id, int):
-        return None
-    return user_repo.get(user_id)
+    return user_repo.get(user_id) if isinstance(user_id, int) else None
 
 
 def login_user(user):
@@ -19,6 +17,25 @@ def login_user(user):
 def logout_user():
     """Clear the signed-in user from the Flask session."""
     session.pop("user_id", None)
+
+
+def is_team_leader(team, user) -> bool:
+    """Return True if user is the designated leader of the team."""
+    return bool(user is not None and team is not None and team.leader_id == user.id)
+
+
+def can_create_task(team, user) -> bool:
+    """Only the team leader may create/assign tasks when a leader is set."""
+    if team is None:
+        return False
+    return team.leader_id is None or is_team_leader(team, user)
+
+
+def can_edit_task(task, team, user) -> bool:
+    """Team leader may edit a task only before it is marked in_progress/done."""
+    if task is None or team is None or task.status != "pending":
+        return False
+    return team.leader_id is None or is_team_leader(team, user)
 
 
 def can_update_task_status(task, user) -> bool:

@@ -18,6 +18,7 @@
           {% for project in all_teams %}<option value="{{ project.id }}" {{ 'selected' if project.id == active_team.id else '' }}>{{ project.name }}</option>{% endfor %}
         </select>
         {% for project in all_teams %}<form id="switch-team-{{ project.id }}" method="post" action="{{ url_for('main.switch_team', team_id=project.id) }}"></form>{% endfor %}
+        {% if active_team.leader %}<small style="display:block;color:#94a3b8;margin-top:6px;font-size:.75rem;">Leader: {{ active_team.leader.name }}</small>{% endif %}
       </div>
       <div class="nav-label">TEAM MENU</div>
       <nav aria-label="Main navigation">
@@ -29,7 +30,7 @@
         {% if current_user %}
           <label>Signed in as</label>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;color:#e2e8f0;font-size:.85rem;">
-            <strong>{{ current_user.name }}</strong>
+            <strong>{{ current_user.name }}{% if is_leader %} <small style="color:#93c5fd;">(Leader)</small>{% endif %}</strong>
             <form method="post" action="{{ url_for('main.logout') }}"><button type="submit" class="remove-member" style="color:#cbd5e1;border-color:#475569;">Sign out</button></form>
           </div>
         {% else %}

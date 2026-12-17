@@ -10,18 +10,22 @@ from app import db
 
 def upgrade_existing_tasks():
     inspector = inspect(db.engine)
-    if "tasks" not in inspector.get_table_names():
-        return
-    columns = {column["name"] for column in inspector.get_columns("tasks")}
+    tables = inspector.get_table_names()
     with db.engine.begin() as connection:
-        if "assignee_id" not in columns:
-            connection.execute(text("ALTER TABLE tasks ADD COLUMN assignee_id INTEGER REFERENCES users(id)"))
-        if "team_id" not in columns:
-            connection.execute(text("ALTER TABLE tasks ADD COLUMN team_id INTEGER REFERENCES teams(id)"))
-        if "priority" not in columns:
-            connection.execute(text("ALTER TABLE tasks ADD COLUMN priority VARCHAR(20) NOT NULL DEFAULT 'medium'"))
-        if "due_date" not in columns:
-            connection.execute(text("ALTER TABLE tasks ADD COLUMN due_date DATE"))
+        if "teams" in tables:
+            team_cols = {c["name"] for c in inspector.get_columns("teams")}
+            if "leader_id" not in team_cols:
+                connection.execute(text("ALTER TABLE teams ADD COLUMN leader_id INTEGER REFERENCES users(id)"))
+        if "tasks" in tables:
+            columns = {column["name"] for column in inspector.get_columns("tasks")}
+            if "assignee_id" not in columns:
+                connection.execute(text("ALTER TABLE tasks ADD COLUMN assignee_id INTEGER REFERENCES users(id)"))
+            if "team_id" not in columns:
+                connection.execute(text("ALTER TABLE tasks ADD COLUMN team_id INTEGER REFERENCES teams(id)"))
+            if "priority" not in columns:
+                connection.execute(text("ALTER TABLE tasks ADD COLUMN priority VARCHAR(20) NOT NULL DEFAULT 'medium'"))
+            if "due_date" not in columns:
+                connection.execute(text("ALTER TABLE tasks ADD COLUMN due_date DATE"))
 
 
 def ensure_default_team():

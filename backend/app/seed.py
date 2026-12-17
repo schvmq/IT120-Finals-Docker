@@ -23,6 +23,7 @@ def reset_demo_data(team_repo, user_repo, task_repo):
     elena = user_repo.add("Elena Cruz", "elena@example.com")
     for m in (sacha, alex, maria, carlo, elena):
         team_repo.add_member(finals.id, m)
+    team_repo.set_leader(finals.id, sacha.id)
 
     finals_tasks = [
         ("Build Flask & Repository Layer", "Implement repositories and decoupled auth.", "in_progress", "high", 1, sacha.id),
@@ -40,6 +41,7 @@ def reset_demo_data(team_repo, user_repo, task_repo):
     nina = user_repo.add("Nina Bautista", "nina@example.com")
     for m in (sacha, liam, nina):
         team_repo.add_member(campus.id, m)
+    team_repo.set_leader(campus.id, liam.id)
 
     campus_tasks = [
         ("Design Event Registration Form", "Build participant sign-up fields and validation.", "in_progress", "medium", 2, liam.id),

@@ -9,9 +9,17 @@ class TeamRepository:
     def get(self, team_id):
         return db.session.get(Team, team_id)
 
-    def create(self, name):
-        team = Team(name=name)
+    def create(self, name, leader_id=None):
+        team = Team(name=name, leader_id=leader_id)
         db.session.add(team)
+        db.session.commit()
+        return team
+
+    def set_leader(self, team_id, leader_id):
+        team = self.get(team_id)
+        if team is None:
+            return None
+        team.leader_id = leader_id
         db.session.commit()
         return team
 

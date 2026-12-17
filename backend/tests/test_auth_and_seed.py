@@ -36,7 +36,39 @@ def test_seed_demo_data(client):
     with client.application.app_context():
         finals_team, sacha = reset_demo_data(TeamRepository(), UserRepository(), TaskRepository())
         assert finals_team.name == "IT 120 Finals Project"
+        assert finals_team.leader_id == sacha.id
         assert sacha.name == "Sacha"
         assert len(TeamRepository().all()) == 2
         assert len(TeamRepository().members(finals_team.id)) == 5
         assert len(TaskRepository().get_all(finals_team.id)) == 5
+
+
+def test_team_leader_create_and_edit_lock_rules(client):
+    from app.repositories.task_repository import TaskRepository
+    from app.repositories.team_repository import TeamRepository
+    from app.repositories.user_repository import UserRepository
+    from app.seed import reset_demo_data
+
+    with client.application.app_context():
+        reset_demo_data(TeamRepository(), UserRepository(), TaskRepository())
+
+    # Non-leader (Alex Santos) cannot create/assign tasks
+    client.post("/login", data={"identifier": "Alex Santos"})
+    assert client.post("/tasks/new", data={"title": "Blocked"}, headers={"Accept": "application/json"}).status_code == 403
+
+    # Leader (Sacha) can create/assign a pending task to Carlo
+    client.post("/login", data={"identifier": "Sacha"})
+    created = client.post("/tasks/new", data={"title": "Leader Task", "assignee_id": "4"},
+                          headers={"Accept": "application/json"})
+    assert created.status_code == 201
+    tid = created.json["id"]
+
+    # Leader cannot change status of Carlo's task, but CAN edit details while pending
+    assert client.post(f"/api/tasks/{tid}/status", json={"status": "in_progress"}).status_code == 403
+    assert client.post(f"/tasks/{tid}/edit", data={"title": "Leader Edited", "assignee_id": "4", "status": "pending", "priority": "high"}).status_code == 302
+
+    # Assignee (Carlo) marks it in_progress; leader can no longer edit it
+    client.post("/login", data={"identifier": "Carlo Mendoza"})
+    assert client.post(f"/api/tasks/{tid}/status", json={"status": "in_progress"}).status_code == 200
+    client.post("/login", data={"identifier": "Sacha"})
+    assert client.post(f"/tasks/{tid}/edit", data={"title": "Too Late", "assignee_id": "4", "status": "in_progress", "priority": "low"}).status_code == 403

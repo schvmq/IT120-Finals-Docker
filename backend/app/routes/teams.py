@@ -4,6 +4,7 @@ from flask import abort, flash, jsonify, redirect, render_template, request, ses
 from sqlalchemy.exc import IntegrityError
 
 from app import db
+from app.auth import get_current_user
 from app.routes import main_bp, team_repo, user_repo
 from app.routes.helpers import current_team
 
@@ -43,7 +44,10 @@ def new_team():
         flash("Enter a project name (maximum 120 characters).", "error")
     else:
         try:
-            team = team_repo.create(name)
+            me = get_current_user(user_repo)
+            team = team_repo.create(name, leader_id=me.id if me else None)
+            if me:
+                team_repo.add_member(team.id, me)
             session["team_id"] = team.id
             flash("Project created. Add team members to get started.", "success")
         except IntegrityError:

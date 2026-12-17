@@ -8,22 +8,23 @@
       <span class="column-marker {{ shade }}"></span>
       <h3>{{ label }}</h3>
       <span class="count">{{ tasks | selectattr('status', 'equalto', s) | list | length }}</span>
-      <button class="list-group-add" type="button" data-open-form="list-{{ s }}" aria-label="Add {{ label }} task">＋</button>
+      {% if can_create %}<button class="list-group-add" type="button" data-open-form="list-{{ s }}" aria-label="Add {{ label }} task">＋</button>{% endif %}
     </div>
     {% for task in tasks if task.status == s %}
     <div class="list-task-row">
       <div class="list-task-name">
         <span class="list-task-status {{ shade }}" aria-hidden="true">{{ '✓' if s == 'done' else '◯' }}</span>
-        <div><a href="{{ url_for('main.edit_task', task_id=task.id) }}">{{ task.title }}</a>
+        <div>{% if can_edit_task(task, active_team, current_user) %}<a href="{{ url_for('main.edit_task', task_id=task.id) }}">{{ task.title }}</a>{% else %}{{ task.title }}{% endif %}
           {% if task.description %}<small>{{ task.description|truncate(92) }}</small>{% endif %}
         </div>
       </div>
       <div class="list-task-assignee">{% if task.assignee or task.assigned_to %}<span class="assignee-avatar">{{ (task.assignee.name if task.assignee else task.assigned_to)[:1]|upper }}</span><span>{{ task.assignee.name if task.assignee else task.assigned_to }}</span>{% else %}<span class="list-placeholder">Unassigned</span>{% endif %}</div>
       <div class="list-task-date {{ 'text-overdue' if task.is_overdue else '' }}">{{ task.due_date.strftime('%b %d, %Y') if task.due_date else '—' }}</div>
       <div><span class="priority-tag {{ task.priority }}">{{ task.priority|title }}</span></div>
-      <div class="list-task-actions"><a href="{{ url_for('main.edit_task', task_id=task.id) }}">Edit</a></div>
+      <div class="list-task-actions">{% if can_edit_task(task, active_team, current_user) %}<a href="{{ url_for('main.edit_task', task_id=task.id) }}">Edit</a>{% elif task.status != 'pending' %}<span class="list-placeholder">Locked</span>{% endif %}</div>
     </div>
     {% endfor %}
+    {% if can_create %}
     <div class="list-add-area">
       <button type="button" class="list-add-trigger" data-open-form="list-{{ s }}">⊕ Add task</button>
       <form method="post" action="{{ url_for('main.new_task') }}" class="list-create-form" data-inline-form="list-{{ s }}" hidden>
@@ -44,6 +45,7 @@
         <p class="quick-error" role="alert"></p>
       </form>
     </div>
+    {% endif %}
   </section>
   {% endfor %}
 </section>
