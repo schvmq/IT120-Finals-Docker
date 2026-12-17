@@ -83,7 +83,8 @@ def test_team_leader_create_and_edit_lock_rules(client):
     assert b"Campus Event Portal" not in client.get("/").data
     assert client.post("/teams/2/switch").status_code == 403
     assert client.get("/api/teams/2/members").status_code == 403
-    # Non-leader Alex Santos cannot remove members
+    # Non-leader Alex Santos cannot add or remove members
+    assert client.post("/members", data={"name": "Blocked Member"}).status_code == 403
     assert client.post("/members/3/delete").status_code == 403
     # Sacha IS in both teams and is leader of team 1
     client.post("/login", data={"identifier": "Sacha"})

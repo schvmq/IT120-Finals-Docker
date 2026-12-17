@@ -11,7 +11,10 @@ from app.routes.helpers import current_team
 
 @main_bp.route("/members", methods=["GET", "POST"])
 def members():
+    team = current_team()
     if request.method == "POST":
+        if not can_manage_members(team, get_current_user(user_repo)):
+            abort(403)
         name = request.form.get("name", "").strip()
         email = request.form.get("email", "").strip() or None
         if not name or len(name) > 100 or (email and (len(email) > 255 or "@" not in email)):
@@ -20,13 +23,13 @@ def members():
             try:
                 existing = next((u for u in user_repo.all() if u.name.lower() == name.lower()), None)
                 member = existing or user_repo.add(name, email)
-                team_repo.add_member(current_team().id, member)
+                team_repo.add_member(team.id, member)
                 flash("Member added to this project.", "success")
             except IntegrityError:
                 db.session.rollback()
                 flash("That name or email is already registered.", "error")
         return redirect(url_for("main.members"))
-    return render_template("members.html", members=team_repo.members(current_team().id))
+    return render_template("members.html", members=team_repo.members(team.id))
 
 
 @main_bp.route("/members/<int:member_id>/delete", methods=["POST"])

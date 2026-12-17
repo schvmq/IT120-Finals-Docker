@@ -34,6 +34,7 @@
 </div>
 {% endif %}
 <div class="members-grid">
+  {% if can_manage_members %}
   <section class="members-panel">
     <h2>Add a team member</h2>
     <form method="post" action="{{ url_for('main.members') }}" class="member-form">
@@ -42,6 +43,7 @@
       <button type="submit" class="btn btn-primary">＋ Add member</button>
     </form>
   </section>
+  {% endif %}
   <section class="members-panel">
     <div class="directory-heading"><h2>{{ active_team.name }} members</h2><span>{{ members|length }} members</span></div>
     {% for member in members %}
