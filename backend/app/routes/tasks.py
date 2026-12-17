@@ -33,17 +33,22 @@ def new_task():
     team = current_team()
     user = get_current_user(user_repo)
     if not can_create_task(team, user):
+        msg = "Sign in as a team member to create tasks."
         if request.accept_mimetypes.best == "application/json":
-            return jsonify({"ok": False, "error": "Only the team leader can create and assign tasks."}), 403
-        flash("Only the team leader can create and assign tasks.", "error")
-        return redirect(url_for("main.index"))
+            return jsonify({"ok": False, "error": msg}), 403
+        flash(msg, "error")
+        return redirect(url_for("main.login"))
     members = team_repo.members(team.id)
     if request.method == "POST":
         fields, error = parse_task_form()
         if error:
-            flash(error, "error")
+            status_code = 403 if error.startswith("FORBIDDEN:") else 400
+            clean_err = error.removeprefix("FORBIDDEN:")
+            if request.accept_mimetypes.best == "application/json":
+                return jsonify({"ok": False, "error": clean_err}), status_code
+            flash(clean_err, "error")
             return render_template("task_form.html", task=None, statuses=STATUSES,
-                                   priorities=PRIORITIES, form=request.form, members=members), 400
+                                   priorities=PRIORITIES, form=request.form, members=members), status_code
         task = task_repo.create(**fields, team_id=team.id)
         if request.accept_mimetypes.best == "application/json":
             return jsonify({"ok": True, "id": task.id, "team_id": team.id}), 201

@@ -4,7 +4,7 @@ from datetime import date
 
 from flask import abort, request, session
 
-from app.auth import get_current_user
+from app.auth import can_assign_others, get_current_user
 from app.routes import task_repo, team_repo, user_repo
 
 STATUSES = ["pending", "in_progress", "done"]
@@ -34,7 +34,8 @@ def scoped_task(task_id):
 
 def parse_task_form():
     """Validate and normalize task creation/edit form fields."""
-    active_team_id = current_team().id
+    team = current_team()
+    active_team_id = team.id
     if request.form.get("team_id", "").strip() not in ("", str(active_team_id)):
         return None, "Switch teams in the sidebar before creating a task."
     title = request.form.get("title", "").strip()
@@ -52,12 +53,16 @@ def parse_task_form():
         due_date = date.fromisoformat(raw_date) if raw_date else None
     except ValueError:
         return None, "Please enter a valid due date."
+    me = get_current_user(user_repo)
     assignee_raw = request.form.get("assignee_id", "").strip()
     if request.form.get("assign_self") == "1":
-        me = get_current_user(user_repo)
         if me is None:
             return None, "Sign in first to assign a task to yourself."
         assignee_raw = str(me.id)
+    if not can_assign_others(team, me):
+        if assignee_raw and (me is None or assignee_raw != str(me.id)):
+            return None, "FORBIDDEN:Only the team leader can assign tasks to other members."
+        assignee_raw = str(me.id) if me else ""
     assignee_id = None
     if assignee_raw:
         try:

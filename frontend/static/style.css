@@ -78,3 +78,13 @@ h1{font-weight:700}.page-heading h1{font-size:28px}.section-heading h2{font-size
 .team-tab{border:1px solid #e3e8f1;color:#697b95;background:#f8faff;padding:9px 13px;border-radius:8px;font-size:12px;cursor:pointer}
 .team-tab.selected{background:#e9edff;color:#4565d0;border-color:#cfdbff;font-weight:750}
 .team-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.sidebar .nav-link,.sidebar .project-picker label,.sidebar .project-picker select,.sidebar-meta,.sidebar-user,.sidebar-signout,.sidebar-signin-link{font-family:var(--font-body)!important;font-size:13px;line-height:1.4}
+.sidebar .project-picker label,.sidebar-meta{font-size:12px;color:#94a3b8;font-weight:500}
+.sidebar-meta{margin-top:8px}
+.sidebar-account{margin-top:auto;padding-top:12px;border-top:1px solid rgba(148,163,184,.18)}
+.sidebar-user-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+.sidebar-user{color:#f1f5f9;font-weight:600}
+.sidebar-role{color:#93c5fd;font-size:12px;font-weight:500}
+.sidebar-signout{background:transparent;border:1px solid #475569;color:#cbd5e1;border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer}
+.sidebar-signout:hover{background:rgba(148,163,184,.15);color:#fff}
+.sidebar-signin-link{display:block;margin-top:4px;color:#93c5fd;font-size:12px;font-weight:500}

@@ -27,7 +27,11 @@
         <label class="sr-only" for="description-{{ s }}">Description</label>
         <textarea id="description-{{ s }}" name="description" rows="2" placeholder="Add a description (optional)"></textarea>
         <div class="quick-fields">
-          <label>Assign member <select name="assignee_id"><option value="">Unassigned</option>{% for member in members %}<option value="{{ member.id }}" {{ 'selected' if current_user and current_user.id == member.id else '' }}>{{ member.name }}{{ ' (Me)' if current_user and current_user.id == member.id else '' }}</option>{% endfor %}</select></label>
+          {% if can_assign_others %}
+            <label>Assign member <select name="assignee_id"><option value="">Unassigned</option>{% for member in members %}<option value="{{ member.id }}" {{ 'selected' if current_user and current_user.id == member.id else '' }}>{{ member.name }}{{ ' (Me)' if current_user and current_user.id == member.id else '' }}</option>{% endfor %}</select></label>
+          {% elif current_user %}
+            <label>Assignee <input type="text" value="{{ current_user.name }} (Self)" disabled><input type="hidden" name="assignee_id" value="{{ current_user.id }}"></label>
+          {% endif %}
           <label>Due date <input type="date" name="due_date"></label>
           <label>Priority <select name="priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label>
         </div>

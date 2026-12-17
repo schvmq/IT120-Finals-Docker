@@ -52,9 +52,14 @@ def test_team_leader_create_and_edit_lock_rules(client):
     with client.application.app_context():
         reset_demo_data(TeamRepository(), UserRepository(), TaskRepository())
 
-    # Non-leader (Alex Santos) cannot create/assign tasks
+    # Logged out user cannot create tasks when team has a leader
+    assert client.post("/tasks/new", data={"title": "Anon"}, headers={"Accept": "application/json"}).status_code == 403
+
+    # Non-leader (Alex Santos) CAN create a task for himself, but CANNOT assign to Carlo (id=4)
     client.post("/login", data={"identifier": "Alex Santos"})
-    assert client.post("/tasks/new", data={"title": "Blocked"}, headers={"Accept": "application/json"}).status_code == 403
+    self_task = client.post("/tasks/new", data={"title": "Alex Self Task"}, headers={"Accept": "application/json"})
+    assert self_task.status_code == 201
+    assert client.post("/tasks/new", data={"title": "Blocked", "assignee_id": "4"}, headers={"Accept": "application/json"}).status_code == 403
 
     # Leader (Sacha) can create/assign a pending task to Carlo
     client.post("/login", data={"identifier": "Sacha"})

@@ -25,7 +25,14 @@ def is_team_leader(team, user) -> bool:
 
 
 def can_create_task(team, user) -> bool:
-    """Only the team leader may create/assign tasks when a leader is set."""
+    """Any signed-in team member (or leader) can create tasks."""
+    if team is None:
+        return False
+    return team.leader_id is None or (user is not None and user in team.members)
+
+
+def can_assign_others(team, user) -> bool:
+    """Only the team leader may assign tasks to other members."""
     if team is None:
         return False
     return team.leader_id is None or is_team_leader(team, user)

@@ -34,8 +34,12 @@
           <label class="sr-only" for="list-description-{{ s }}">Description</label>
           <textarea id="list-description-{{ s }}" name="description" rows="2" placeholder="Add a description (optional)"></textarea>
         </div>
-        <label class="sr-only" for="list-assignee-{{ s }}">Assignee</label>
-        <select id="list-assignee-{{ s }}" name="assignee_id"><option value="">Unassigned</option>{% for member in members %}<option value="{{ member.id }}" {{ 'selected' if current_user and current_user.id == member.id else '' }}>{{ member.name }}{{ ' (Me)' if current_user and current_user.id == member.id else '' }}</option>{% endfor %}</select>
+        {% if can_assign_others %}
+          <label class="sr-only" for="list-assignee-{{ s }}">Assignee</label>
+          <select id="list-assignee-{{ s }}" name="assignee_id"><option value="">Unassigned</option>{% for member in members %}<option value="{{ member.id }}" {{ 'selected' if current_user and current_user.id == member.id else '' }}>{{ member.name }}{{ ' (Me)' if current_user and current_user.id == member.id else '' }}</option>{% endfor %}</select>
+        {% elif current_user %}
+          <input type="text" value="{{ current_user.name }} (Self)" disabled aria-label="Assignee"><input type="hidden" name="assignee_id" value="{{ current_user.id }}">
+        {% endif %}
         <label class="sr-only" for="list-date-{{ s }}">Due date</label>
         <input id="list-date-{{ s }}" type="date" name="due_date">
         <label class="sr-only" for="list-priority-{{ s }}">Priority</label>

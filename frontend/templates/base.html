@@ -18,7 +18,7 @@
           {% for project in all_teams %}<option value="{{ project.id }}" {{ 'selected' if project.id == active_team.id else '' }}>{{ project.name }}</option>{% endfor %}
         </select>
         {% for project in all_teams %}<form id="switch-team-{{ project.id }}" method="post" action="{{ url_for('main.switch_team', team_id=project.id) }}"></form>{% endfor %}
-        {% if active_team.leader %}<small style="display:block;color:#94a3b8;margin-top:6px;font-size:.75rem;">Leader: {{ active_team.leader.name }}</small>{% endif %}
+        {% if active_team.leader %}<div class="sidebar-meta">Leader: {{ active_team.leader.name }}</div>{% endif %}
       </div>
       <div class="nav-label">TEAM MENU</div>
       <nav aria-label="Main navigation">
@@ -26,16 +26,16 @@
         <a class="nav-link {{ 'current' if request.endpoint == 'main.members' else '' }}" href="{{ url_for('main.members') }}"><span class="nav-ico">♙</span> Team members</a>
         <a class="nav-link {{ 'current' if request.endpoint == 'main.login' else '' }}" href="{{ url_for('main.login') }}"><span class="nav-ico">◎</span> {{ current_user.name if current_user else 'Sign in' }}</a>
       </nav>
-      <div class="project-picker" style="margin-top:auto;">
+      <div class="project-picker sidebar-account">
         {% if current_user %}
           <label>Signed in as</label>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;color:#e2e8f0;font-size:.85rem;">
-            <strong>{{ current_user.name }}{% if is_leader %} <small style="color:#93c5fd;">(Leader)</small>{% endif %}</strong>
-            <form method="post" action="{{ url_for('main.logout') }}"><button type="submit" class="remove-member" style="color:#cbd5e1;border-color:#475569;">Sign out</button></form>
+          <div class="sidebar-user-row">
+            <span class="sidebar-user">{{ current_user.name }}{% if is_leader %} <span class="sidebar-role">(Leader)</span>{% endif %}</span>
+            <form method="post" action="{{ url_for('main.logout') }}"><button type="submit" class="sidebar-signout">Sign out</button></form>
           </div>
         {% else %}
-          <label>Not signed in</label>
-          <a class="nav-link" href="{{ url_for('main.login') }}" style="padding-left:0;">Sign in to update tasks →</a>
+          <label>Account</label>
+          <a class="sidebar-signin-link" href="{{ url_for('main.login') }}">Sign in to create or move tasks →</a>
         {% endif %}
       </div>
 
