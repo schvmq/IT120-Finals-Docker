@@ -14,7 +14,8 @@ IT120-Finals-Docker/
 │   │   ├── _list.html
 │   │   ├── login.html
 │   │   ├── members.html
-│   │   └── task_form.html
+│   │   ├── task_form.html
+│   │   └── error.html
 │   └── static/                # CSS and browser JavaScript
 │       ├── style.css
 │       ├── list.css
@@ -30,7 +31,7 @@ IT120-Finals-Docker/
 │   │   ├── migrations.py
 │   │   ├── seed.py            # Demo teams/members/tasks seeder
 │   │   └── repositories/      # Repository Pattern implementations
-│   ├── tests/                 # 23 Flask endpoint & auth tests (SQLite test fixture)
+│   ├── tests/                 # 24 Flask endpoint & RBAC tests (SQLite test fixture)
 │   ├── config.py
 │   ├── requirements.txt
 │   ├── run.py
@@ -90,7 +91,7 @@ The app's database runs in PostgreSQL; the tests configure a temporary SQLite da
 
 ## Repository Pattern & Decoupled Auth
 
-Task data access lives in [`backend/app/repositories/task_repository.py`](backend/app/repositories/task_repository.py), team membership queries live in [`backend/app/repositories/team_repository.py`](backend/app/repositories/team_repository.py), and user queries live in [`backend/app/repositories/user_repository.py`](backend/app/repositories/user_repository.py). Simple session authentication and assignee-only task status authorization live in [`backend/app/auth.py`](backend/app/auth.py), decoupled from ORM models and routes. Modular Flask routes live in `backend/app/routes/`.
+Task data access lives in [`backend/app/repositories/task_repository.py`](backend/app/repositories/task_repository.py), team membership queries live in [`backend/app/repositories/team_repository.py`](backend/app/repositories/team_repository.py), and user queries live in [`backend/app/repositories/user_repository.py`](backend/app/repositories/user_repository.py). Simple session authentication and role-based access control (Team Leader task assignment, Pending-only task editing, leader-only member/team management, team-scoped visibility, and assignee-only task status updates) live in [`backend/app/auth.py`](backend/app/auth.py), decoupled from ORM models and routes. Modular Flask routes live in `backend/app/routes/`.
 
 ## Docker setup
 
