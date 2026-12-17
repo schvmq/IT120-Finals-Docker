@@ -57,7 +57,7 @@
   <li><strong>Kanban Board View:</strong> Three columns (<em>To do</em>, <em>In progress</em>, <em>Completed</em>) with drag-and-drop status updates via a JSON API endpoint, per-column inline task creation, and status dropdowns.</li>
   <li><strong>Grouped List View:</strong> ClickUp-style task list grouped by status with inline task creation per status group.</li>
   <li><strong>Search, Filter, and Sort:</strong> Search by title, description, or assignee combined with status/priority filters and sort order (newest, oldest, priority, due date).</li>
-  <li><strong>Team Member Directory:</strong> Add/remove members and manage team membership at <span class="inline-code">/members</span>; removing a member unassigns their tasks rather than deleting them.</li>
+  <li><strong>Team Member Directory &amp; Simple Login:</strong> Add/remove members at <span class="inline-code">/members</span>, sign in via <span class="inline-code">/login</span> (quick sign-in or name/email), assign tasks to yourself, and restrict status changes so only the assigned member can update a task's status (<span class="inline-code">backend/app/auth.py</span>).</li>
   <li><strong>Health &amp; Schema Migration:</strong> A <span class="inline-code">/healthz</span> endpoint that verifies database connectivity and <span class="inline-code">backend/app/migrations.py</span> for additive schema upgrades on startup.</li>
 </ul>
 
@@ -157,6 +157,9 @@ team_repo = TeamRepository()
 
 @main_bp.route("/api/tasks/&lt;int:task_id&gt;/status", methods=["POST"])
 def board_status(task_id):
+    task = scoped_task(task_id)
+    if not can_update_task_status(task, get_current_user(user_repo)):
+        return jsonify({"ok": False, "error": "Only the assigned member can update this task's status."}), 403
     status = (request.get_json(silent=True) or {}).get("status")
     if status not in STATUSES:
         return jsonify({"ok": False, "error": "Invalid status"}), 400
@@ -253,25 +256,27 @@ $ docker logs task-mgmt-web --tail 5
 
 <h2>6. Testing &amp; Live Application Screenshots</h2>
 <p>
-  The test suite in <span class="inline-code">backend/tests/test_tasks.py</span> contains 20 automated tests covering
-  CRUD, filtering, drag-and-drop API, team scoping, member assignment, deadline dashboard counts, and grouped
-  list inline creation. Below are screenshots captured from the live containerized application at
-  <span class="inline-code">http://localhost:8000</span>:
+  The test suite in <span class="inline-code">backend/tests/test_tasks.py</span> contains 23 automated tests covering
+  CRUD, filtering, drag-and-drop API, team scoping, member assignment, deadline dashboard counts, grouped
+  list inline creation, simple login, self-assignment, and assignee-only status authorization. Running
+  <span class="inline-code">python -m pytest tests -q</span> inside the <span class="inline-code">web</span> container
+  passes all 23 tests (<span class="inline-code">23 passed in 2.83s</span>). Below are screenshots captured from the live
+  containerized application at <span class="inline-code">http://localhost:8000</span>:
 </p>
 
 <div class="diagram">
+  <img src="screenshots/03-login.png">
+  <div class="caption">Figure 3 — Simple Login (/login) allowing team members to sign in by name/email or one-click member selection.</div>
+</div>
+
+<div class="diagram">
   <img src="screenshots/01-team-members.png">
-  <div class="caption">Figure 3 — Team Members Directory (/members) showing member creation ("Alex Rivera") scoped to the active team.</div>
+  <div class="caption">Figure 4 — Team Members Directory (/members) showing the 5 members of IT 120 Finals Project.</div>
 </div>
 
 <div class="diagram">
   <img src="screenshots/02-dashboard-board.png">
-  <div class="caption">Figure 4 — Dashboard &amp; Kanban Board (/) with Active Team selector, 3 summary cards (Total tasks, Due Soon, Overdue), and task "Verify Docker Compose".</div>
-</div>
-
-<div class="diagram">
-  <img src="screenshots/03-kanban-status-updated.png">
-  <div class="caption">Figure 5 — Updated Kanban Board after moving "Verify Docker Compose" to In progress.</div>
+  <div class="caption">Figure 5 — Dashboard &amp; Kanban Board (/) signed in as Sacha: "Move to" is enabled on Sacha's assigned task and locked ("Assignee only") on other members' tasks.</div>
 </div>
 
 <div class="diagram">

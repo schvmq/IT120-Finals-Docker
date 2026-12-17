@@ -46,7 +46,7 @@
     <li>A <strong>Grouped List View</strong> with inline creation per status group, plus search, status/priority filters, and sorting.</li>
     <li>And the <strong>Team members</strong> page (<span class="inline-code">/members</span>) to add or remove members for the active team.</li>
   </ul>
-  <p><em>[Action: Open /members, add a member, go back to Dashboard, create a task assigned to them, move it to In progress, then toggle List view.]</em></p>
+  <p><em>[Action: Open /login, sign in as Sacha, show that your assigned task can be moved while another member's task shows "Assignee only", then open /members and toggle List view.]</em></p>
   <p>Every action here is saved to PostgreSQL through our Repository Pattern layer, which Member 2 will explain next."</p>
 </div>
 
@@ -57,7 +57,7 @@
   <p>Its purpose is to separate data-access operations from business and HTTP logic. Instead of writing raw SQLAlchemy queries inside our Flask routes, all database queries live in dedicated repository classes.</p>
   <p><em>[Show diagram]</em> As shown in our diagram, requests flow from the Browser (<span class="inline-code">frontend/</span>) to Flask Routes (<span class="inline-code">backend/app/routes.py</span>), which call three repositories—<strong>TaskRepository</strong>, <strong>TeamRepository</strong>, and <strong>UserRepository</strong>—which talk to SQLAlchemy and PostgreSQL.</p>
   <p><em>[Show repository files]</em> In <span class="inline-code">task_repository.py</span>, <span class="inline-code">TaskRepository</span> handles team-scoped <span class="inline-code">search</span>, <span class="inline-code">create</span>, <span class="inline-code">update</span>, <span class="inline-code">delete</span>, and <span class="inline-code">get_stats</span>. In <span class="inline-code">team_repository.py</span>, <span class="inline-code">TeamRepository</span> manages teams and team-scoped membership. And <span class="inline-code">UserRepository</span> manages user records and unassigns tasks before deleting a user.</p>
-  <p><em>[Show backend/app/routes.py]</em> In <span class="inline-code">routes.py</span>, when you drag a card on the board, <span class="inline-code">POST /api/tasks/&lt;task_id&gt;/status</span> calls <span class="inline-code">task_repo.update(task_id, team_id=current_team().id, status=status)</span>—no raw ORM queries in the route.</p>
+  <p><em>[Show backend/app/routes.py &amp; backend/app/auth.py]</em> In <span class="inline-code">routes.py</span>, when you drag a card on the board, <span class="inline-code">POST /api/tasks/&lt;task_id&gt;/status</span> checks <span class="inline-code">can_update_task_status(task, get_current_user(user_repo))</span> from our decoupled <span class="inline-code">auth.py</span> module and then calls <span class="inline-code">task_repo.update(task_id, team_id=current_team().id, status=status)</span>—no raw ORM queries in the route.</p>
   <p>This improves organization, maintainability, reusability, and testability."</p>
 </div>
 

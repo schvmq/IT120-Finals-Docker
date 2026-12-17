@@ -19,11 +19,13 @@ IT120-Finals-Docker/
 ├── backend/
 │   ├── app/
 │   │   ├── __init__.py        # Flask app factory: points to frontend/
+│   │   ├── auth.py            # Decoupled session auth & assignee-only status guard
 │   │   ├── routes.py          # Flask routes/controllers
 │   │   ├── models.py          # PostgreSQL/SQLAlchemy models
 │   │   ├── migrations.py
+│   │   ├── seed.py            # Demo teams/members/tasks seeder
 │   │   └── repositories/      # Repository Pattern implementations
-│   ├── tests/test_tasks.py    # Flask endpoint tests (SQLite test fixture)
+│   ├── tests/test_tasks.py    # 23 Flask endpoint & auth tests (SQLite test fixture)
 │   ├── config.py
 │   ├── requirements.txt
 │   ├── run.py
@@ -82,9 +84,9 @@ docker compose run --rm web sh -c "pip install pytest && python -m pytest tests 
 
 The app's database runs in PostgreSQL; the tests configure a temporary SQLite database through Flask's test fixture.
 
-## Repository Pattern
+## Repository Pattern & Decoupled Auth
 
-Task data access lives in [`backend/app/repositories/task_repository.py`](backend/app/repositories/task_repository.py). Team membership queries live in `backend/app/repositories/team_repository.py`. Flask routes live in `backend/app/routes.py`.
+Task data access lives in [`backend/app/repositories/task_repository.py`](backend/app/repositories/task_repository.py), team membership queries live in [`backend/app/repositories/team_repository.py`](backend/app/repositories/team_repository.py), and user queries live in [`backend/app/repositories/user_repository.py`](backend/app/repositories/user_repository.py). Simple session authentication and assignee-only task status authorization live in [`backend/app/auth.py`](backend/app/auth.py), decoupled from ORM models and routes. Flask routes live in [`backend/app/routes.py`](backend/app/routes.py).
 
 ## Docker setup
 
