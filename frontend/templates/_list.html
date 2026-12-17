@@ -21,7 +21,7 @@
       <div class="list-task-assignee">{% if task.assignee or task.assigned_to %}<span class="assignee-avatar">{{ (task.assignee.name if task.assignee else task.assigned_to)[:1]|upper }}</span><span>{{ task.assignee.name if task.assignee else task.assigned_to }}</span>{% else %}<span class="list-placeholder">Unassigned</span>{% endif %}</div>
       <div class="list-task-date {{ 'text-overdue' if task.is_overdue else '' }}">{{ task.due_date.strftime('%b %d, %Y') if task.due_date else '—' }}</div>
       <div><span class="priority-tag {{ task.priority }}">{{ task.priority|title }}</span></div>
-      <div class="list-task-actions">{% if can_edit_task(task, active_team, current_user) %}<a href="{{ url_for('main.edit_task', task_id=task.id) }}">Edit</a>{% elif task.status != 'pending' %}<span class="list-placeholder">Locked</span>{% endif %}</div>
+      <div class="list-task-actions">{% if can_edit_task(task, active_team, current_user) %}<a href="{{ url_for('main.edit_task', task_id=task.id) }}">Edit</a>{% endif %}</div>
     </div>
     {% endfor %}
     {% if can_create %}

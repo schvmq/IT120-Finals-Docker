@@ -1,4 +1,4 @@
-<p class="board-help">Drag a task to a different column to update its status, or use its status menu.</p>
+<p class="board-help">Drag a task to a different column to update its status (assigned member only).</p>
 <div id="board-feedback" role="status" aria-live="polite"></div>
 <section class="board">
   {% for s, label, shade in [('pending','To do','todo'), ('in_progress','In progress','doing'), ('done','Completed','done')] %}
@@ -12,12 +12,7 @@
         <h4>{% if can_edit_task(task, active_team, current_user) %}<a href="{{ url_for('main.edit_task', task_id=task.id) }}">{{ task.title }}</a>{% else %}{{ task.title }}{% endif %}</h4>
         {% if task.description %}<p class="task-description">{{ task.description|truncate(105) }}</p>{% endif %}
         <div class="task-meta"><span>◷ {{ task.due_date.strftime('%b %d, %Y') if task.due_date else 'No due date' }}</span>{% if task.is_overdue %}<span class="overdue-tag">Overdue</span>{% endif %}</div>
-        <div class="card-bottom"><span class="assignee-avatar">{{ (task.assignee.name if task.assignee else (task.assigned_to or 'U'))[:1]|upper }}</span><span class="assignee-name">{{ task.assignee.name if task.assignee else (task.assigned_to or 'Unassigned') }}</span>{% if can_edit_task(task, active_team, current_user) %}<a class="edit-link" href="{{ url_for('main.edit_task', task_id=task.id) }}">Edit ↗</a>{% elif task.status != 'pending' %}<span class="edit-link" style="color:#94a3b8;">Locked</span>{% endif %}</div>
-        <form method="post" action="{{ url_for('main.change_status', task_id=task.id) }}" class="quick-status">
-          <label for="status-{{ task.id }}">{{ 'Move to' if can_move else 'Assignee only' }}</label><select id="status-{{ task.id }}" name="status" {{ 'disabled' if not can_move else '' }} onchange="this.form.submit()">
-            {% for opt in statuses %}<option value="{{ opt }}" {{ 'selected' if opt == task.status else '' }}>{{ opt.replace('_',' ').title() }}</option>{% endfor %}
-          </select>
-        </form>
+        <div class="card-bottom"><span class="assignee-avatar">{{ (task.assignee.name if task.assignee else (task.assigned_to or 'U'))[:1]|upper }}</span><span class="assignee-name">{{ task.assignee.name if task.assignee else (task.assigned_to or 'Unassigned') }}</span>{% if can_edit_task(task, active_team, current_user) %}<a class="edit-link" href="{{ url_for('main.edit_task', task_id=task.id) }}">Edit ↗</a>{% endif %}</div>
       </article>
       {% else %}
       <div class="column-empty"><span>✦</span><p>No tasks here yet</p><small>Tasks in this stage will appear here.</small></div>
