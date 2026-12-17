@@ -4,7 +4,7 @@ from flask import abort, flash, jsonify, redirect, render_template, request, ses
 from sqlalchemy.exc import IntegrityError
 
 from app import db
-from app.auth import can_access_team, get_current_user
+from app.auth import can_access_team, can_manage_members, get_current_user
 from app.routes import main_bp, team_repo, user_repo
 from app.routes.helpers import current_team
 
@@ -31,8 +31,11 @@ def members():
 
 @main_bp.route("/members/<int:member_id>/delete", methods=["POST"])
 def delete_member(member_id):
+    team = current_team()
+    if not can_manage_members(team, get_current_user(user_repo)):
+        abort(403)
     member = user_repo.get(member_id)
-    removed = team_repo.remove_member(current_team().id, member) if member else False
+    removed = team_repo.remove_member(team.id, member) if member else False
     flash("Team member removed." if removed else "Member not found.", "success" if removed else "error")
     return redirect(url_for("main.members"))
 

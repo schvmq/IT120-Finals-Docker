@@ -54,6 +54,13 @@ def can_assign_others(team, user) -> bool:
     return team.leader_id is None or is_team_leader(team, user)
 
 
+def can_manage_members(team, user) -> bool:
+    """Only the team leader may remove members when a leader is set."""
+    if team is None:
+        return False
+    return team.leader_id is None or is_team_leader(team, user)
+
+
 def can_edit_task(task, team, user) -> bool:
     """Team leader may edit a task only before it is marked in_progress/done."""
     if task is None or team is None or task.status != "pending":

@@ -3,7 +3,7 @@
 {% block breadcrumb %}Team members{% endblock %}
 {% block content %}
 <section class="page-heading">
-  <div><div class="eyebrow">TEAM DIRECTORY</div><h1>Team members</h1><p class="page-subtitle">Manage the members of {{ active_team.name }}. People can belong to more than one team.</p></div>
+  <div><div class="eyebrow">TEAM DIRECTORY</div><h1>Team members</h1></div>
 </section>
 <section class="new-project-panel" id="new-project">
   <div><h2>Teams</h2><p>Each team has its own board and member list.</p></div>
@@ -32,7 +32,7 @@
     {% for member in members %}
       <div class="member-item"><span class="member-avatar">{{ member.name[:1]|upper }}</span>
         <div class="member-info"><strong>{{ member.name }}{% if active_team.leader_id == member.id %} <small style="color:#2563eb;font-weight:700;">(Team Leader)</small>{% endif %}</strong><small>{{ member.email or 'No email provided' }}</small></div>
-        <form method="post" action="{{ url_for('main.delete_member', member_id=member.id) }}" onsubmit="return confirm('Remove this member? Their assigned tasks will become unassigned.');"><button type="submit" class="remove-member" aria-label="Remove {{ member.name }}">Remove</button></form>
+        {% if can_manage_members %}<form method="post" action="{{ url_for('main.delete_member', member_id=member.id) }}" onsubmit="return confirm('Remove this member? Their assigned tasks will become unassigned.');"><button type="submit" class="remove-member" aria-label="Remove {{ member.name }}">Remove</button></form>{% endif %}
       </div>
     {% else %}<div class="directory-empty">No team members yet. Add one to begin assigning tasks.</div>{% endfor %}
   </section>
