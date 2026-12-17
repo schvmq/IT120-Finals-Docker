@@ -78,35 +78,3 @@ h1{font-weight:700}.page-heading h1{font-size:28px}.section-heading h2{font-size
 .team-tab{border:1px solid #e3e8f1;color:#697b95;background:#f8faff;padding:9px 13px;border-radius:8px;font-size:12px;cursor:pointer}
 .team-tab.selected{background:#e9edff;color:#4565d0;border-color:#cfdbff;font-weight:750}
 .team-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-
-/* Compact ClickUp-inspired grouped list — same design tokens and fonts. */
-.list-workspace{background:var(--panel);border:1px solid var(--border);border-radius:13px;overflow:hidden;box-shadow:var(--shadow)}
-.list-headings,.list-task-row,.list-create-form{display:grid;grid-template-columns:minmax(270px,1fr) minmax(125px,.33fr) minmax(140px,.3fr) minmax(100px,.22fr) 92px;align-items:center;gap:14px}
-.list-headings{padding:16px 20px;color:#8491a5;font-size:12px;border-bottom:1px solid var(--border);background:#fbfcfe}
-.task-group{border-bottom:1px solid var(--border)}.task-group:last-child{border-bottom:0}
-.list-group-title{display:flex;align-items:center;gap:9px;padding:16px 20px 12px;background:#fafbfe}
-.list-group-title h3{font-family:var(--font-heading);font-size:13px;margin:0;font-weight:700}
-.list-group-add{margin-left:4px;background:none;border:0;color:#7988a1;font-size:20px;width:28px;height:28px;border-radius:6px}
-.list-group-add:hover,.list-add-trigger:hover{background:#eff3ff;color:var(--blue)}
-.list-task-row{min-height:56px;padding:10px 20px;border-top:1px solid #f0f2f7;font-size:12px}
-.list-task-row:hover{background:#fafbff}.list-task-name{display:flex;align-items:center;gap:12px;min-width:0}
-.list-task-name a{font-size:13px;font-weight:650}.list-task-name a:hover{color:var(--blue)}
-.list-task-name small{display:block;color:#9aa5b6;margin-top:4px;font-size:11px;max-width:480px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.list-task-status{border-radius:50%;font-size:18px;line-height:1;color:#d6a54d}.list-task-status.doing{color:#6a78ee}.list-task-status.done{color:#39b982}
-.list-task-assignee{display:flex;align-items:center;gap:8px;color:#6b7891;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.list-task-assignee .assignee-avatar{width:25px;height:25px;flex-shrink:0}
-.list-task-date{color:#7b8a9e}.list-placeholder{color:#a4afbf}
-.list-task-actions a{color:var(--blue);font-weight:650;font-size:12px}
-.list-add-area{padding:7px 20px 14px;border-top:1px solid #f0f2f7}
-.list-add-trigger{border:0;background:transparent;color:#7a879d;font-size:12px;font-weight:650;border-radius:7px;padding:8px 10px}
-.list-add-trigger[hidden],.list-group-add[hidden],.list-create-form[hidden]{display:none}
-.list-create-form{background:#f8faff;padding:14px 12px;border:1px solid #ced9ff;border-radius:10px;gap:10px;align-items:start}
-.list-create-main{min-width:0;display:grid;gap:5px}
-.list-create-form input,.list-create-form select,.list-create-form textarea{width:100%;min-width:0;padding:9px;border:1px solid #dce3f2;border-radius:7px;background:#fff;color:#44536b;font-size:12px}
-.list-create-form textarea{resize:vertical;min-height:48px}
-.list-create-form .list-create-main input{font-weight:650}
-.list-create-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
-.list-save,.list-cancel{border-radius:7px;padding:9px 10px;border:1px solid var(--border);font-size:12px;font-weight:650}
-.list-save{background:var(--blue);border-color:var(--blue);color:#fff}.list-cancel{background:#fff;color:#738199}
-.list-save:disabled{opacity:.6}.list-create-form .quick-error{grid-column:1/-1}
-@media(max-width:1100px){.list-workspace{overflow-x:auto}.list-headings,.list-task-row,.list-create-form{min-width:840px}}

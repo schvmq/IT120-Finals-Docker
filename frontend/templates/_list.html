@@ -1,0 +1,49 @@
+<section class="list-workspace" aria-label="Tasks grouped by status">
+  <header class="list-headings" aria-hidden="true">
+    <span>Task name</span><span>Assignee</span><span>Due date</span><span>Priority</span><span>Actions</span>
+  </header>
+  {% for s, label, shade in [('pending','To do','todo'), ('in_progress','In progress','doing'), ('done','Completed','done')] %}
+  <section class="task-group" aria-label="{{ label }} tasks">
+    <div class="list-group-title">
+      <span class="column-marker {{ shade }}"></span>
+      <h3>{{ label }}</h3>
+      <span class="count">{{ tasks | selectattr('status', 'equalto', s) | list | length }}</span>
+      <button class="list-group-add" type="button" data-open-form="list-{{ s }}" aria-label="Add {{ label }} task">＋</button>
+    </div>
+    {% for task in tasks if task.status == s %}
+    <div class="list-task-row">
+      <div class="list-task-name">
+        <span class="list-task-status {{ shade }}" aria-hidden="true">{{ '✓' if s == 'done' else '◯' }}</span>
+        <div><a href="{{ url_for('main.edit_task', task_id=task.id) }}">{{ task.title }}</a>
+          {% if task.description %}<small>{{ task.description|truncate(92) }}</small>{% endif %}
+        </div>
+      </div>
+      <div class="list-task-assignee">{% if task.assignee or task.assigned_to %}<span class="assignee-avatar">{{ (task.assignee.name if task.assignee else task.assigned_to)[:1]|upper }}</span><span>{{ task.assignee.name if task.assignee else task.assigned_to }}</span>{% else %}<span class="list-placeholder">Unassigned</span>{% endif %}</div>
+      <div class="list-task-date {{ 'text-overdue' if task.is_overdue else '' }}">{{ task.due_date.strftime('%b %d, %Y') if task.due_date else '—' }}</div>
+      <div><span class="priority-tag {{ task.priority }}">{{ task.priority|title }}</span></div>
+      <div class="list-task-actions"><a href="{{ url_for('main.edit_task', task_id=task.id) }}">Edit</a></div>
+    </div>
+    {% endfor %}
+    <div class="list-add-area">
+      <button type="button" class="list-add-trigger" data-open-form="list-{{ s }}">⊕ Add task</button>
+      <form method="post" action="{{ url_for('main.new_task') }}" class="list-create-form" data-inline-form="list-{{ s }}" hidden>
+        <div class="list-create-main">
+          <label class="sr-only" for="list-title-{{ s }}">Task name</label>
+          <input id="list-title-{{ s }}" type="text" name="title" maxlength="150" required placeholder="Task name...">
+          <label class="sr-only" for="list-description-{{ s }}">Description</label>
+          <textarea id="list-description-{{ s }}" name="description" rows="2" placeholder="Add a description (optional)"></textarea>
+        </div>
+        <label class="sr-only" for="list-assignee-{{ s }}">Assignee</label>
+        <select id="list-assignee-{{ s }}" name="assignee_id"><option value="">Unassigned</option>{% for member in members %}<option value="{{ member.id }}" {{ 'selected' if current_user and current_user.id == member.id else '' }}>{{ member.name }}{{ ' (Me)' if current_user and current_user.id == member.id else '' }}</option>{% endfor %}</select>
+        <label class="sr-only" for="list-date-{{ s }}">Due date</label>
+        <input id="list-date-{{ s }}" type="date" name="due_date">
+        <label class="sr-only" for="list-priority-{{ s }}">Priority</label>
+        <select id="list-priority-{{ s }}" name="priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select>
+        <input type="hidden" name="status" value="{{ s }}">
+        <div class="list-create-actions"><button type="button" class="list-cancel" data-cancel-form>Cancel</button><button type="submit" class="list-save">Save</button></div>
+        <p class="quick-error" role="alert"></p>
+      </form>
+    </div>
+  </section>
+  {% endfor %}
+</section>

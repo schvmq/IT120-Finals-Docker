@@ -4,7 +4,6 @@
 <section class="page-heading">
   <div><div class="eyebrow">TEAM BOARD</div><h1>{{ active_team.name }}</h1>
     <p class="page-subtitle">Manage tasks for this team. Drag cards between columns to update their status.</p></div>
-
 </section>
 
 <section class="stats-grid" aria-label="Task statistics">
@@ -43,102 +42,10 @@
 </form>
 
 {% if view == 'board' %}
-  <p class="board-help">Drag a task to a different column to update its status, or use its status menu.</p>
-  <div id="board-feedback" role="status" aria-live="polite"></div>
-  <section class="board">
-    {% for s, label, shade in [('pending','To do','todo'), ('in_progress','In progress','doing'), ('done','Completed','done')] %}
-    <div class="board-column" data-status="{{ s }}">
-      <div class="column-heading"><span class="column-marker {{ shade }}"></span><h3>{{ label }}</h3><span class="count">{{ tasks | selectattr('status', 'equalto', s) | list | length }}</span></div>
-      <div class="column-cards">
-        {% for task in tasks if task.status == s %}
-        {% set can_move = current_user and task.assignee_id == current_user.id %}
-        <article class="task-card" draggable="{{ 'true' if can_move else 'false' }}" data-task-id="{{ task.id }}" data-can-move="{{ 'true' if can_move else 'false' }}" aria-label="{{ task.title }}">
-          <div class="task-card-top"><span class="priority-tag {{ task.priority }}">{{ task.priority|title }} priority</span><span class="task-id">#{{ '%03d'|format(task.id) }}</span></div>
-          <h4><a href="{{ url_for('main.edit_task', task_id=task.id) }}">{{ task.title }}</a></h4>
-          {% if task.description %}<p class="task-description">{{ task.description|truncate(105) }}</p>{% endif %}
-          <div class="task-meta"><span>◷ {{ task.due_date.strftime('%b %d, %Y') if task.due_date else 'No due date' }}</span>{% if task.is_overdue %}<span class="overdue-tag">Overdue</span>{% endif %}</div>
-          <div class="card-bottom"><span class="assignee-avatar">{{ (task.assignee.name if task.assignee else (task.assigned_to or 'U'))[:1]|upper }}</span><span class="assignee-name">{{ task.assignee.name if task.assignee else (task.assigned_to or 'Unassigned') }}</span><a class="edit-link" href="{{ url_for('main.edit_task', task_id=task.id) }}">Edit ↗</a></div>
-          <form method="post" action="{{ url_for('main.change_status', task_id=task.id) }}" class="quick-status">
-            <label for="status-{{ task.id }}">{{ 'Move to' if can_move else 'Assignee only' }}</label><select id="status-{{ task.id }}" name="status" {{ 'disabled' if not can_move else '' }} onchange="this.form.submit()">
-              {% for opt in statuses %}<option value="{{ opt }}" {{ 'selected' if opt == task.status else '' }}>{{ opt.replace('_',' ').title() }}</option>{% endfor %}
-            </select>
-          </form>
-        </article>
-        {% else %}
-        <div class="column-empty"><span>✦</span><p>No tasks here yet</p><small>Tasks in this stage will appear here.</small></div>
-        {% endfor %}
-      </div>
-      <div class="quick-create" id="add-{{ s }}">
-        <button type="button" class="quick-add-trigger" data-open-form="{{ s }}">＋ Add task</button>
-        <form method="post" action="{{ url_for('main.new_task') }}" class="quick-create-form" data-inline-form="{{ s }}" hidden>
-          <label class="sr-only" for="title-{{ s }}">Task title</label>
-          <input id="title-{{ s }}" type="text" name="title" placeholder="Task name..." maxlength="150" required>
-          <label class="sr-only" for="description-{{ s }}">Description</label>
-          <textarea id="description-{{ s }}" name="description" rows="2" placeholder="Add a description (optional)"></textarea>
-          <div class="quick-fields">
-            <label>Assign member <select name="assignee_id"><option value="">Unassigned</option>{% for member in members %}<option value="{{ member.id }}" {{ 'selected' if current_user and current_user.id == member.id else '' }}>{{ member.name }}{{ ' (Me)' if current_user and current_user.id == member.id else '' }}</option>{% endfor %}</select></label>
-            <label>Due date <input type="date" name="due_date"></label>
-            <label>Priority <select name="priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label>
-          </div>
-          <input type="hidden" name="status" value="{{ s }}">
-          <div class="quick-create-actions"><button type="button" class="btn btn-secondary" data-cancel-form>Cancel</button><button type="submit" class="btn btn-primary">Save task</button></div>
-          <p class="team-assignee-hint">Only members from the active team are available.</p><p class="quick-error" role="alert"></p>
-        </form>
-      </div>
-    </div>
-    {% endfor %}
-  </section>
-  <script defer src="{{ url_for('static', filename='board.js') }}"></script>
+  {% include "_board.html" %}
 {% else %}
-  <section class="list-workspace" aria-label="Tasks grouped by status">
-    <header class="list-headings" aria-hidden="true">
-      <span>Task name</span><span>Assignee</span><span>Due date</span><span>Priority</span><span>Actions</span>
-    </header>
-    {% for s, label, shade in [('pending','To do','todo'), ('in_progress','In progress','doing'), ('done','Completed','done')] %}
-    <section class="task-group" aria-label="{{ label }} tasks">
-      <div class="list-group-title">
-        <span class="column-marker {{ shade }}"></span>
-        <h3>{{ label }}</h3>
-        <span class="count">{{ tasks | selectattr('status', 'equalto', s) | list | length }}</span>
-        <button class="list-group-add" type="button" data-open-form="list-{{ s }}" aria-label="Add {{ label }} task">＋</button>
-      </div>
-      {% for task in tasks if task.status == s %}
-      <div class="list-task-row">
-        <div class="list-task-name">
-          <span class="list-task-status {{ shade }}" aria-hidden="true">{{ '✓' if s == 'done' else '◯' }}</span>
-          <div><a href="{{ url_for('main.edit_task', task_id=task.id) }}">{{ task.title }}</a>
-            {% if task.description %}<small>{{ task.description|truncate(92) }}</small>{% endif %}
-          </div>
-        </div>
-        <div class="list-task-assignee">{% if task.assignee or task.assigned_to %}<span class="assignee-avatar">{{ (task.assignee.name if task.assignee else task.assigned_to)[:1]|upper }}</span><span>{{ task.assignee.name if task.assignee else task.assigned_to }}</span>{% else %}<span class="list-placeholder">Unassigned</span>{% endif %}</div>
-        <div class="list-task-date {{ 'text-overdue' if task.is_overdue else '' }}">{{ task.due_date.strftime('%b %d, %Y') if task.due_date else '—' }}</div>
-        <div><span class="priority-tag {{ task.priority }}">{{ task.priority|title }}</span></div>
-        <div class="list-task-actions"><a href="{{ url_for('main.edit_task', task_id=task.id) }}">Edit</a></div>
-      </div>
-      {% endfor %}
-      <div class="list-add-area">
-        <button type="button" class="list-add-trigger" data-open-form="list-{{ s }}">⊕ Add task</button>
-        <form method="post" action="{{ url_for('main.new_task') }}" class="list-create-form" data-inline-form="list-{{ s }}" hidden>
-          <div class="list-create-main">
-            <label class="sr-only" for="list-title-{{ s }}">Task name</label>
-            <input id="list-title-{{ s }}" type="text" name="title" maxlength="150" required placeholder="Task name...">
-            <label class="sr-only" for="list-description-{{ s }}">Description</label>
-            <textarea id="list-description-{{ s }}" name="description" rows="2" placeholder="Add a description (optional)"></textarea>
-          </div>
-          <label class="sr-only" for="list-assignee-{{ s }}">Assignee</label>
-          <select id="list-assignee-{{ s }}" name="assignee_id"><option value="">Unassigned</option>{% for member in members %}<option value="{{ member.id }}" {{ 'selected' if current_user and current_user.id == member.id else '' }}>{{ member.name }}{{ ' (Me)' if current_user and current_user.id == member.id else '' }}</option>{% endfor %}</select>
-          <label class="sr-only" for="list-date-{{ s }}">Due date</label>
-          <input id="list-date-{{ s }}" type="date" name="due_date">
-          <label class="sr-only" for="list-priority-{{ s }}">Priority</label>
-          <select id="list-priority-{{ s }}" name="priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select>
-          <input type="hidden" name="status" value="{{ s }}">
-          <div class="list-create-actions"><button type="button" class="list-cancel" data-cancel-form>Cancel</button><button type="submit" class="list-save">Save</button></div>
-          <p class="quick-error" role="alert"></p>
-        </form>
-      </div>
-    </section>
-    {% endfor %}
-  </section>
-  <script defer src="{{ url_for('static', filename='board.js') }}"></script>
+  {% include "_list.html" %}
 {% endif %}
+<script defer src="{{ url_for('static', filename='board.js') }}"></script>
+<script defer src="{{ url_for('static', filename='inline-forms.js') }}"></script>
 {% endblock %}

@@ -7,30 +7,34 @@ A Flask + PostgreSQL team task-management app. The source code is split into two
 ```text
 IT120-Finals-Docker/
 ├── frontend/
-│   ├── templates/             # Jinja HTML views (Dashboard, Team members, task form)
+│   ├── templates/             # Jinja HTML views (index, _board, _list, login, members, task_form)
 │   │   ├── base.html
 │   │   ├── index.html
+│   │   ├── _board.html
+│   │   ├── _list.html
+│   │   ├── login.html
 │   │   ├── members.html
 │   │   └── task_form.html
 │   └── static/                # CSS and browser JavaScript
 │       ├── style.css
+│       ├── list.css
 │       ├── board.js
+│       ├── inline-forms.js
 │       └── team-assignment.js
 ├── backend/
 │   ├── app/
 │   │   ├── __init__.py        # Flask app factory: points to frontend/
 │   │   ├── auth.py            # Decoupled session auth & assignee-only status guard
-│   │   ├── routes.py          # Flask routes/controllers
+│   │   ├── routes/            # Modular Flask routes (tasks, status, teams, auth_routes, helpers)
 │   │   ├── models.py          # PostgreSQL/SQLAlchemy models
 │   │   ├── migrations.py
 │   │   ├── seed.py            # Demo teams/members/tasks seeder
 │   │   └── repositories/      # Repository Pattern implementations
-│   ├── tests/test_tasks.py    # 23 Flask endpoint & auth tests (SQLite test fixture)
+│   ├── tests/                 # 23 Flask endpoint & auth tests (SQLite test fixture)
 │   ├── config.py
 │   ├── requirements.txt
 │   ├── run.py
 │   └── Dockerfile
-├── docs/                      # Existing project documentation
 ├── .dockerignore
 ├── .env.example
 ├── docker-compose.yml
@@ -86,7 +90,7 @@ The app's database runs in PostgreSQL; the tests configure a temporary SQLite da
 
 ## Repository Pattern & Decoupled Auth
 
-Task data access lives in [`backend/app/repositories/task_repository.py`](backend/app/repositories/task_repository.py), team membership queries live in [`backend/app/repositories/team_repository.py`](backend/app/repositories/team_repository.py), and user queries live in [`backend/app/repositories/user_repository.py`](backend/app/repositories/user_repository.py). Simple session authentication and assignee-only task status authorization live in [`backend/app/auth.py`](backend/app/auth.py), decoupled from ORM models and routes. Flask routes live in [`backend/app/routes.py`](backend/app/routes.py).
+Task data access lives in [`backend/app/repositories/task_repository.py`](backend/app/repositories/task_repository.py), team membership queries live in [`backend/app/repositories/team_repository.py`](backend/app/repositories/team_repository.py), and user queries live in [`backend/app/repositories/user_repository.py`](backend/app/repositories/user_repository.py). Simple session authentication and assignee-only task status authorization live in [`backend/app/auth.py`](backend/app/auth.py), decoupled from ORM models and routes. Modular Flask routes live in `backend/app/routes/`.
 
 ## Docker setup
 
