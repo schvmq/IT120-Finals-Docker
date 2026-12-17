@@ -9,6 +9,14 @@ class UserRepository:
     def get(self, member_id):
         return db.session.get(User, member_id)
 
+    def find_by_identifier(self, identifier):
+        term = (identifier or "").strip().lower()
+        if not term:
+            return None
+        return User.query.filter(
+            db.or_(db.func.lower(User.name) == term, db.func.lower(User.email) == term)
+        ).first()
+
     def add(self, name, email=None):
         member = User(name=name, email=email)
         db.session.add(member)

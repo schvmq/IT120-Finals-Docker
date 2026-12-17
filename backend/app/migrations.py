@@ -29,7 +29,7 @@ def ensure_default_team():
     team = Team.query.order_by(Team.id).first()
     initial_setup = team is None
     if initial_setup:
-        team = Team(name="General Project")
+        team = Team(name="IT 120 Finals Project")
         db.session.add(team)
         db.session.flush()
     if initial_setup:

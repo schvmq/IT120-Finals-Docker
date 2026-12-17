@@ -22,7 +22,20 @@
       <nav aria-label="Main navigation">
         <a class="nav-link {{ 'current' if request.endpoint == 'main.index' else '' }}" href="{{ url_for('main.index') }}"><span class="nav-ico">▦</span> Dashboard</a>
         <a class="nav-link {{ 'current' if request.endpoint == 'main.members' else '' }}" href="{{ url_for('main.members') }}"><span class="nav-ico">♙</span> Team members</a>
+        <a class="nav-link {{ 'current' if request.endpoint == 'main.login' else '' }}" href="{{ url_for('main.login') }}"><span class="nav-ico">◎</span> {{ current_user.name if current_user else 'Sign in' }}</a>
       </nav>
+      <div class="project-picker" style="margin-top:auto;">
+        {% if current_user %}
+          <label>Signed in as</label>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;color:#e2e8f0;font-size:.85rem;">
+            <strong>{{ current_user.name }}</strong>
+            <form method="post" action="{{ url_for('main.logout') }}"><button type="submit" class="remove-member" style="color:#cbd5e1;border-color:#475569;">Sign out</button></form>
+          </div>
+        {% else %}
+          <label>Not signed in</label>
+          <a class="nav-link" href="{{ url_for('main.login') }}" style="padding-left:0;">Sign in to update tasks →</a>
+        {% endif %}
+      </div>
 
     </aside>
     <div class="main-area">

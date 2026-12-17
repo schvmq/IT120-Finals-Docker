@@ -22,7 +22,7 @@ def client(monkeypatch, tmp_path):
 def test_empty_workspace(client):
     response = client.get("/")
     assert response.status_code == 200
-    assert b"General Project" in response.data
+    assert b"IT 120 Finals Project" in response.data
 
 
 def test_create_and_filter(client):
@@ -40,9 +40,11 @@ def test_create_and_filter(client):
 
 
 def test_edit_and_status(client):
-    client.post("/tasks/new", data={"title": "Initial"})
+    client.post("/members", data={"name": "Sacha", "email": "sacha@example.com"})
+    client.post("/login", data={"user_id": "1"})
+    client.post("/tasks/new", data={"title": "Initial", "assignee_id": "1"})
     client.post("/tasks/1/edit", data={
-        "title": "Updated", "status": "in_progress", "priority": "medium",
+        "title": "Updated", "assignee_id": "1", "status": "in_progress", "priority": "medium",
     })
     response = client.get("/?status=in_progress")
     assert b"Updated" in response.data
@@ -85,7 +87,9 @@ def test_member_directory_and_assignee(client):
 
 
 def test_drag_drop_api_persists_status(client):
-    created = client.post("/tasks/new", data={"title": "Move me"}, headers={"Accept": "application/json"})
+    client.post("/members", data={"name": "Sacha", "email": "sacha@example.com"})
+    client.post("/login", data={"user_id": "1"})
+    created = client.post("/tasks/new", data={"title": "Move me", "assignee_id": "1"}, headers={"Accept": "application/json"})
     task_id = created.json["id"]
     update = client.post(f"/api/tasks/{task_id}/status", json={"status": "in_progress"})
     assert update.status_code == 200
@@ -126,12 +130,12 @@ def test_projects_have_separate_tasks_and_status_changes(client):
 
 
 def test_project_member_assignments_are_scoped(client):
-    client.post("/members", data={"name": "Alex", "email": "alex@example.com"})
+    client.post("/members", data={"name": "Unique Member", "email": "unique@example.com"})
     client.post("/teams/new", data={"name": "Another Project"})
-    assert b"Alex" not in client.get("/members").data
+    assert b"Unique Member" not in client.get("/members").data
     bad = client.post("/tasks/new", data={"title": "Not allowed", "assignee_id": "1"})
     assert bad.status_code == 400
-    client.post("/members", data={"name": "Alex", "email": "alex@example.com"})
+    client.post("/members", data={"name": "Unique Member", "email": "unique@example.com"})
     allowed = client.post("/tasks/new", data={"title": "Allowed", "assignee_id": "1"},
                           headers={"Accept": "application/json"})
     assert allowed.status_code == 201
@@ -209,9 +213,8 @@ def test_deadline_dashboard_counts(client):
         assert stats["due_soon"] == 2  # includes today and +3 days
         assert stats["overdue"] == 1
     page = client.get("/")
-    assert b"Due Today" in page.data
+    assert b"Due today or within the next 3 days" in page.data
     assert b"Due Soon" in page.data
-    assert b"Due Today</span>" not in page.data
     assert b"Due today or within the next 3 days" in page.data
     assert b"Overdue</span>" in page.data
 
@@ -223,7 +226,7 @@ def test_team_directory_tabs_stay_on_members_page(client):
     assert response.headers["Location"].endswith("/members")
     page = client.get("/members")
     assert page.status_code == 200
-    assert b"General Project members" in page.data
+    assert b"IT 120 Finals Project members" in page.data
     assert b'name="return_to" value="members"' in page.data
     dashboard = client.post("/teams/2/switch")
     assert dashboard.headers["Location"].endswith("/")
@@ -246,3 +249,49 @@ def test_inline_list_task_persists_to_correct_status(client):
     page = client.get("/?view=list")
     assert b"List inline task" in page.data
     assert b"High" in page.data
+
+
+def test_only_assigned_user_can_update_status(client):
+    client.post("/members", data={"name": "Sacha", "email": "sacha@example.com"})
+    client.post("/members", data={"name": "Alex Santos", "email": "alex@example.com"})
+    created = client.post("/tasks/new", data={"title": "Alex Task", "assignee_id": "2"}, headers={"Accept": "application/json"})
+    task_id = created.json["id"]
+
+    # Logged out: blocked
+    assert client.post(f"/api/tasks/{task_id}/status", json={"status": "in_progress"}).status_code == 403
+
+    # Signed in as Sacha (not assignee): blocked
+    client.post("/login", data={"identifier": "Sacha"})
+    assert client.post(f"/api/tasks/{task_id}/status", json={"status": "in_progress"}).status_code == 403
+    assert client.post(f"/tasks/{task_id}/edit", data={"title": "Alex Task", "assignee_id": "2", "status": "done", "priority": "medium"}).status_code == 403
+
+    # Signed in as Alex Santos (assignee): allowed
+    client.post("/login", data={"identifier": "alex@example.com"})
+    assert client.post(f"/api/tasks/{task_id}/status", json={"status": "done"}).status_code == 200
+
+
+def test_login_and_assign_to_self(client):
+    client.post("/members", data={"name": "Sacha", "email": "sacha@example.com"})
+    login_res = client.post("/login", data={"identifier": "Sacha"}, follow_redirects=True)
+    assert login_res.status_code == 200
+    assert b"Signed in as Sacha" in login_res.data
+
+    created = client.post("/tasks/new", data={"title": "Self Assigned", "assign_self": "1"}, follow_redirects=True)
+    assert created.status_code == 200
+    assert b"Self Assigned" in created.data
+    assert b"Sacha" in created.data
+
+
+def test_seed_demo_data(client):
+    from app.repositories.task_repository import TaskRepository
+    from app.repositories.team_repository import TeamRepository
+    from app.repositories.user_repository import UserRepository
+    from app.seed import reset_demo_data
+
+    with client.application.app_context():
+        finals_team, sacha = reset_demo_data(TeamRepository(), UserRepository(), TaskRepository())
+        assert finals_team.name == "IT 120 Finals Project"
+        assert sacha.name == "Sacha"
+        assert len(TeamRepository().all()) == 2
+        assert len(TeamRepository().members(finals_team.id)) == 5
+        assert len(TaskRepository().get_all(finals_team.id)) == 5

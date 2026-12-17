@@ -12,8 +12,11 @@
   let dragged = null;
   for (const card of (board ? board.querySelectorAll('.task-card') : [])) {
     card.addEventListener('dragstart', (event) => {
-      if (event.target.closest('button, select, input, textarea, a')) {
+      if (event.target.closest('button, select, input, textarea, a') || card.dataset.canMove !== 'true') {
         event.preventDefault();
+        if (card.dataset.canMove !== 'true') {
+          notify('Only the assigned member can update this task\'s status.', true);
+        }
         return;
       }
       dragged = card;
@@ -50,10 +53,13 @@
           method: 'POST', headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
           body: JSON.stringify({status: nextStatus})
         });
-        if (!response.ok) throw new Error('Unable to save status.');
+        if (!response.ok) {
+          const data = await response.json().catch(() => ({}));
+          throw new Error(data.error || 'Unable to save status.');
+        }
         window.location.reload();
       } catch (error) {
-        notify('Status update failed. Please try again.', true);
+        notify(error.message || 'Status update failed. Please try again.', true);
       }
     });
   }

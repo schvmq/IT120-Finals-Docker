@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">ACCOUNT</div>
+    <h1>Sign in to TaskFlow</h1>
+    <p class="page-subtitle">Sign in as a team member so you can assign tasks to yourself and update statuses on your assigned tasks.</p>
+  </div>
+</section>
+
+<div class="members-grid">
+  <section class="members-panel">
+    <h2>Sign in by name or email</h2>
+    <form method="post" action="{{ url_for('main.login') }}" class="member-form">
+      <label for="login-identifier">Name or email <span>*</span></label>
+      <input id="login-identifier" name="identifier" type="text" required placeholder="e.g. Sacha or sacha@example.com">
+      <button type="submit" class="btn btn-primary">Sign in →</button>
+    </form>
+  </section>
+
+  <section class="members-panel">
+    <div class="directory-heading">
+      <h2>Quick sign-in</h2>
+      <span>{{ users|length }} members</span>
+    </div>
+    {% for user in users %}
+      <div class="member-item">
+        <span class="member-avatar">{{ user.name[:1]|upper }}</span>
+        <div class="member-info">
+          <strong>{{ user.name }}</strong>
+          <small>{{ user.email or 'No email provided' }}</small>
+        </div>
+        <form method="post" action="{{ url_for('main.login') }}">
+          <input type="hidden" name="user_id" value="{{ user.id }}">
+          <button type="submit" class="btn btn-secondary">
+            {{ 'Signed in' if current_user and current_user.id == user.id else 'Sign in' }}
+          </button>
+        </form>
+      </div>
+    {% else %}
+      <div class="directory-empty">No members registered yet. Add members in Team members first.</div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

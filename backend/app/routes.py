@@ -2,6 +2,7 @@ from datetime import date
 
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for, session, abort
 
+from app.auth import can_update_task_status, get_current_user, login_user, logout_user
 from app.repositories.task_repository import TaskRepository
 from app.repositories.user_repository import UserRepository
 from app.repositories.team_repository import TeamRepository
@@ -31,7 +32,12 @@ def current_team():
 
 @main_bp.app_context_processor
 def inject_teams():
-    return {"active_team": current_team(), "all_teams": team_repo.all()}
+    return {
+        "active_team": current_team(),
+        "all_teams": team_repo.all(),
+        "current_user": get_current_user(user_repo),
+        "all_users": user_repo.all(),
+    }
 
 
 def scoped_task(task_id):
@@ -62,6 +68,11 @@ def parse_form(task=None):
     except ValueError:
         return None, "Please enter a valid due date."
     assignee_raw = request.form.get("assignee_id", "").strip()
+    if request.form.get("assign_self") == "1":
+        me = get_current_user(user_repo)
+        if me is None:
+            return None, "Sign in first to assign a task to yourself."
+        assignee_raw = str(me.id)
     assignee_id = None
     if assignee_raw:
         try:
@@ -125,6 +136,10 @@ def edit_task(task_id):
             flash(error, "error")
             return render_template("task_form.html", task=task, statuses=STATUSES,
                                    priorities=PRIORITIES, form=request.form, members=team_repo.members(current_team().id)), 400
+        if fields["status"] != task.status and not can_update_task_status(task, get_current_user(user_repo)):
+            flash("Only the assigned member can update this task's status.", "error")
+            return render_template("task_form.html", task=task, statuses=STATUSES,
+                                   priorities=PRIORITIES, form=request.form, members=team_repo.members(current_team().id)), 403
         task_repo.update(task_id, team_id=current_team().id, **fields)
         flash("Task successfully updated.", "success")
         return redirect(url_for("main.index"))
@@ -134,7 +149,10 @@ def edit_task(task_id):
 
 @main_bp.route("/tasks/<int:task_id>/status", methods=["POST"])
 def change_status(task_id):
-    scoped_task(task_id)
+    task = scoped_task(task_id)
+    if not can_update_task_status(task, get_current_user(user_repo)):
+        flash("Only the assigned member can update this task's status.", "error")
+        return redirect(request.referrer if request.referrer and request.referrer.startswith(request.host_url) else url_for("main.index"))
     status = request.form.get("status", "")
     if status not in STATUSES:
         flash("Invalid status.", "error")
@@ -164,13 +182,41 @@ def healthz():
 
 @main_bp.route("/api/tasks/<int:task_id>/status", methods=["POST"])
 def board_status(task_id):
-    scoped_task(task_id)
+    task = scoped_task(task_id)
+    if not can_update_task_status(task, get_current_user(user_repo)):
+        return jsonify({"ok": False, "error": "Only the assigned member can update this task's status."}), 403
     status = (request.get_json(silent=True) or {}).get("status")
     if status not in STATUSES:
         return jsonify({"ok": False, "error": "Invalid status"}), 400
     if task_repo.update(task_id, team_id=current_team().id, status=status) is None:
         return jsonify({"ok": False, "error": "Task not found"}), 404
     return jsonify({"ok": True})
+
+
+@main_bp.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        user_id_raw = request.form.get("user_id", "").strip()
+        identifier = request.form.get("identifier", "").strip()
+        user = None
+        if user_id_raw.isdigit():
+            user = user_repo.get(int(user_id_raw))
+        elif identifier:
+            user = user_repo.find_by_identifier(identifier)
+        if user is None:
+            flash("Member not found. Enter a registered name/email or select a member.", "error")
+            return render_template("login.html", users=user_repo.all()), 404
+        login_user(user)
+        flash(f"Signed in as {user.name}.", "success")
+        return redirect(url_for("main.index"))
+    return render_template("login.html", users=user_repo.all())
+
+
+@main_bp.route("/logout", methods=["POST"])
+def logout():
+    logout_user()
+    flash("Signed out.", "success")
+    return redirect(url_for("main.index"))
 
 
 @main_bp.route("/members", methods=["GET", "POST"])

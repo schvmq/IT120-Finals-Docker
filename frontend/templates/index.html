@@ -51,14 +51,15 @@
       <div class="column-heading"><span class="column-marker {{ shade }}"></span><h3>{{ label }}</h3><span class="count">{{ tasks | selectattr('status', 'equalto', s) | list | length }}</span></div>
       <div class="column-cards">
         {% for task in tasks if task.status == s %}
-        <article class="task-card" draggable="true" data-task-id="{{ task.id }}" aria-label="{{ task.title }}. Drag to another column to change its status">
+        {% set can_move = current_user and task.assignee_id == current_user.id %}
+        <article class="task-card" draggable="{{ 'true' if can_move else 'false' }}" data-task-id="{{ task.id }}" data-can-move="{{ 'true' if can_move else 'false' }}" aria-label="{{ task.title }}">
           <div class="task-card-top"><span class="priority-tag {{ task.priority }}">{{ task.priority|title }} priority</span><span class="task-id">#{{ '%03d'|format(task.id) }}</span></div>
           <h4><a href="{{ url_for('main.edit_task', task_id=task.id) }}">{{ task.title }}</a></h4>
           {% if task.description %}<p class="task-description">{{ task.description|truncate(105) }}</p>{% endif %}
           <div class="task-meta"><span>◷ {{ task.due_date.strftime('%b %d, %Y') if task.due_date else 'No due date' }}</span>{% if task.is_overdue %}<span class="overdue-tag">Overdue</span>{% endif %}</div>
           <div class="card-bottom"><span class="assignee-avatar">{{ (task.assignee.name if task.assignee else (task.assigned_to or 'U'))[:1]|upper }}</span><span class="assignee-name">{{ task.assignee.name if task.assignee else (task.assigned_to or 'Unassigned') }}</span><a class="edit-link" href="{{ url_for('main.edit_task', task_id=task.id) }}">Edit ↗</a></div>
           <form method="post" action="{{ url_for('main.change_status', task_id=task.id) }}" class="quick-status">
-            <label for="status-{{ task.id }}">Move to</label><select id="status-{{ task.id }}" name="status" onchange="this.form.submit()">
+            <label for="status-{{ task.id }}">{{ 'Move to' if can_move else 'Assignee only' }}</label><select id="status-{{ task.id }}" name="status" {{ 'disabled' if not can_move else '' }} onchange="this.form.submit()">
               {% for opt in statuses %}<option value="{{ opt }}" {{ 'selected' if opt == task.status else '' }}>{{ opt.replace('_',' ').title() }}</option>{% endfor %}
             </select>
           </form>
@@ -75,7 +76,7 @@
           <label class="sr-only" for="description-{{ s }}">Description</label>
           <textarea id="description-{{ s }}" name="description" rows="2" placeholder="Add a description (optional)"></textarea>
           <div class="quick-fields">
-            <label>Assign member <select name="assignee_id"><option value="">Unassigned</option>{% for member in members %}<option value="{{ member.id }}">{{ member.name }}</option>{% endfor %}</select></label>
+            <label>Assign member <select name="assignee_id"><option value="">Unassigned</option>{% for member in members %}<option value="{{ member.id }}" {{ 'selected' if current_user and current_user.id == member.id else '' }}>{{ member.name }}{{ ' (Me)' if current_user and current_user.id == member.id else '' }}</option>{% endfor %}</select></label>
             <label>Due date <input type="date" name="due_date"></label>
             <label>Priority <select name="priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label>
           </div>
@@ -125,7 +126,7 @@
             <textarea id="list-description-{{ s }}" name="description" rows="2" placeholder="Add a description (optional)"></textarea>
           </div>
           <label class="sr-only" for="list-assignee-{{ s }}">Assignee</label>
-          <select id="list-assignee-{{ s }}" name="assignee_id"><option value="">Unassigned</option>{% for member in members %}<option value="{{ member.id }}">{{ member.name }}</option>{% endfor %}</select>
+          <select id="list-assignee-{{ s }}" name="assignee_id"><option value="">Unassigned</option>{% for member in members %}<option value="{{ member.id }}" {{ 'selected' if current_user and current_user.id == member.id else '' }}>{{ member.name }}{{ ' (Me)' if current_user and current_user.id == member.id else '' }}</option>{% endfor %}</select>
           <label class="sr-only" for="list-date-{{ s }}">Due date</label>
           <input id="list-date-{{ s }}" type="date" name="due_date">
           <label class="sr-only" for="list-priority-{{ s }}">Priority</label>
