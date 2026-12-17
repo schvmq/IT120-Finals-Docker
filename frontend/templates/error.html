@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title or 'Error' }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">NOTICE</div>
+    <h1>{{ title or 'Page not found' }}</h1>
+    <p class="page-subtitle">{{ message or 'That task or page no longer exists or is not accessible in the active team.' }}</p>
+  </div>
+</section>
+<a class="btn btn-primary" href="{{ url_for('main.index') }}">← Back to Dashboard</a>
+{% endblock %}

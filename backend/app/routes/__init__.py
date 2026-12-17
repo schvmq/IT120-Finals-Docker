@@ -1,6 +1,6 @@
 """Blueprint registration and shared repository instances."""
 
-from flask import Blueprint
+from flask import Blueprint, jsonify, render_template, request
 
 from app.auth import can_create_task, can_edit_task, get_current_user, is_team_leader
 from app.repositories.task_repository import TaskRepository
@@ -29,6 +29,22 @@ def inject_context():
         "can_create": can_create_task(team, user),
         "can_edit_task": can_edit_task,
     }
+
+
+@main_bp.app_errorhandler(404)
+def not_found(_err):
+    if request.path.startswith("/api/"):
+        return jsonify({"ok": False, "error": "Not found"}), 404
+    return render_template("error.html", title="Task or page not found",
+                           message="That task no longer exists or belongs to a different team."), 404
+
+
+@main_bp.app_errorhandler(403)
+def forbidden(_err):
+    if request.path.startswith("/api/"):
+        return jsonify({"ok": False, "error": "Forbidden"}), 403
+    return render_template("error.html", title="Action not allowed",
+                           message="You do not have permission to perform this action."), 403
 
 
 from app.routes import auth_routes, status, tasks, teams  # noqa: E402, F401
